@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BaterIA Psicopedagógica</title>
+<style>
+:root{
+  --wine:#7B2D3E;--wine-d:#55202B;--wine-m:#9B3D50;--wine-p:#F9EEF0;
+  --gold:#B8922A;--gold-l:#D4AE56;--gold-p:#FBF6E8;
+  --cream:#FDFCF9;--cream-m:#F4F0E8;--cream-d:#E8E2D8;
+  --white:#FFFFFF;
+  --t9:#1A1216;--t7:#3D2D32;--t5:#6B5560;--t3:#A09298;
+  --bdr:#E4DDD6;--bdr-m:#D0C8C0;
+  --sh:0 2px 12px rgba(123,45,62,.09);--sh-m:0 6px 28px rgba(123,45,62,.13);
+  --r:12px;--rs:8px;--rx:5px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--cream);color:var(--t7);line-height:1.6;min-height:100vh}
+
+/* ── HEADER ── */
+header{background:linear-gradient(135deg,var(--wine-d),var(--wine));position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,.2)}
+.hdr-inner{max-width:1180px;margin:0 auto;padding:.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.logo{display:flex;align-items:center;gap:.7rem}
+.logo-icon{width:38px;height:38px;background:rgba(255,255,255,.12);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.logo-text h1{font-size:.98rem;color:#fff;font-weight:700;letter-spacing:.01em}
+.logo-text p{font-size:.72rem;color:rgba(255,255,255,.65);letter-spacing:.03em}
+.hdr-nav{display:flex;gap:.4rem}
+.nav-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);padding:.45rem .9rem;border-radius:6px;font-size:.8rem;cursor:pointer;transition:all .2s;font-family:inherit}
+.nav-btn:hover,.nav-btn.active{background:rgba(255,255,255,.2);color:#fff}
+.nav-btn.active{border-color:var(--gold-l);color:var(--gold-l)}
+
+/* ── STEP BAR ── */
+.step-bar{background:var(--white);border-bottom:1px solid var(--bdr);padding:.9rem 1.5rem}
+.step-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:0}
+.step-item{display:flex;align-items:center;gap:.6rem;flex:1}
+.step-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--bdr-m);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--t3);background:var(--cream);flex-shrink:0;transition:all .3s}
+.step-item.done .step-circle{background:var(--wine);border-color:var(--wine);color:#fff}
+.step-item.active .step-circle{background:var(--gold);border-color:var(--gold);color:#fff}
+.step-label{font-size:.8rem;color:var(--t5);white-space:nowrap}
+.step-item.active .step-label{color:var(--wine);font-weight:600}
+.step-item.done .step-label{color:var(--t5)}
+.step-line{flex:1;height:2px;background:var(--bdr);margin:0 .4rem;max-width:60px}
+.step-item.done+.step-line{background:var(--wine)}
+
+/* ── LAYOUT ── */
+.main{max-width:1180px;margin:0 auto;padding:2rem 1.5rem}
+.page{display:none}
+.page.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card-header{padding:1.3rem 1.5rem;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:.75rem}
+.card-header-icon{width:38px;height:38px;border-radius:9px;background:var(--wine-p);color:var(--wine);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.card-header h2{font-size:1.05rem;color:var(--wine-d)}
+.card-header p{font-size:.82rem;color:var(--t5)}
+.card-body{padding:1.5rem}
+
+/* ── FORM ── */
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:600px){.field-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:.35rem}
+.field label{font-size:.78rem;font-weight:600;color:var(--t5);letter-spacing:.03em;text-transform:uppercase}
+.field input,.field select,.field textarea{padding:.6rem .85rem;border:1.5px solid var(--bdr);border-radius:var(--rs);font-family:inherit;font-size:.9rem;color:var(--t9);background:var(--cream);transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--wine-m);box-shadow:0 0 0 3px rgba(123,45,62,.08)}
+.field textarea{resize:vertical;min-height:80px}
+.field-full{grid-column:1/-1}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.4rem;border-radius:var(--rs);font-family:inherit;font-size:.87rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;letter-spacing:.01em}
+.btn-wine{background:var(--wine);color:#fff;box-shadow:0 3px 12px rgba(123,45,62,.25)}
+.btn-wine:hover{background:var(--wine-d);box-shadow:0 4px 16px rgba(123,45,62,.35);transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:#fff;box-shadow:0 3px 12px rgba(184,146,42,.25)}
+.btn-gold:hover{background:var(--gold-l);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--wine);border:1.5px solid var(--wine)}
+.btn-outline:hover{background:var(--wine-p)}
+.btn-ghost{background:transparent;color:var(--t5);border:1.5px solid var(--bdr)}
+.btn-ghost:hover{background:var(--cream-m);color:var(--t7)}
+.btn-sm{padding:.4rem .9rem;font-size:.8rem}
+.btn-lg{padding:.85rem 2.2rem;font-size:.95rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none !important}
+
+/* ── AREAS ACCORDION ── */
+.area-block{border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:.75rem}
+.area-toggle{width:100%;display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem;background:var(--white);border:none;cursor:pointer;text-align:left;transition:background .15s;font-family:inherit}
+.area-toggle:hover{background:var(--cream)}
+.area-toggle.open{background:var(--wine-p)}
+.area-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.area-name{font-size:.92rem;font-weight:600;color:var(--t9);flex:1}
+.area-count{background:var(--wine);color:#fff;border-radius:12px;padding:.15rem .6rem;font-size:.72rem;font-weight:700;min-width:22px;text-align:center}
+.area-count.zero{background:var(--bdr-m);color:var(--t5)}
+.area-chevron{font-size:.8rem;color:var(--t3);transition:transform .25s}
+.area-toggle.open .area-chevron{transform:rotate(180deg)}
+.area-body{display:none;padding:1rem 1.25rem 1.25rem;background:var(--cream);border-top:1px solid var(--bdr)}
+.area-body.open{display:block}
+.skill-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}
+.skill-tag{padding:.35rem .85rem;border-radius:20px;border:1.5px solid var(--bdr-m);background:var(--white);color:var(--t7);font-size:.8rem;cursor:pointer;transition:all .18s;user-select:none}
+.skill-tag:hover{border-color:var(--wine-m);color:var(--wine)}
+.skill-tag.sel{background:var(--wine);border-color:var(--wine);color:#fff}
+.area-actions{display:flex;gap:.5rem;margin-bottom:.75rem}
+.area-actions button{font-size:.75rem;padding:.2rem .65rem;border-radius:5px;border:1px solid var(--bdr-m);background:var(--white);color:var(--t5);cursor:pointer;transition:all .15s;font-family:inherit}
+.area-actions button:hover{border-color:var(--wine);color:var(--wine)}
+
+/* ── RESULTS ── */
+.results-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.results-count{font-size:.88rem;color:var(--t5)}
+.results-count strong{color:var(--wine);font-size:1rem}
+.filter-bar{display:flex;gap:.6rem;flex-wrap:wrap}
+.filter-select{padding:.45rem .8rem;border:1.5px solid var(--bdr);border-radius:var(--rx);font-family:inherit;font-size:.8rem;color:var(--t7);background:var(--white);cursor:pointer}
+.search-box{position:relative}
+.search-box input{padding:.45rem .8rem .45rem 2.2rem;border:1.5px solid var(--bdr);border-radius:var(--rx);font-family:inherit;font-size:.8rem;color:var(--t7);background:var(--white);width:200px;transition:border-color .2s}
+.search-box input:focus{outline:none;border-color:var(--wine-m)}
+.search-box::before{content:'🔍';position:absolute;left:.65rem;top:50%;transform:translateY(-50%);font-size:.75rem;pointer-events:none}
+
+/* ── BATERIA MÍNIMA ── */
+.bateria-card{background:var(--gold-p);border:1.5px solid var(--gold-l);border-radius:var(--r);padding:1.3rem 1.5rem;margin-bottom:1.5rem}
+.bateria-title{display:flex;align-items:center;gap:.5rem;font-size:.9rem;font-weight:700;color:var(--wine-d);margin-bottom:.9rem}
+.bateria-items{display:flex;gap:.6rem;flex-wrap:wrap}
+.bateria-tag{background:var(--white);border:1px solid var(--gold-l);border-radius:7px;padding:.45rem .9rem;font-size:.82rem;color:var(--t7);cursor:pointer;transition:all .15s}
+.bateria-tag:hover{border-color:var(--wine);color:var(--wine)}
+
+/* ── TEST CARD ── */
+.test-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+@media(max-width:740px){.test-grid{grid-template-columns:1fr}}
+.test-card{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sh);transition:box-shadow .2s,transform .2s;overflow:hidden}
+.test-card:hover{box-shadow:var(--sh-m);transform:translateY(-2px)}
+.tc-head{padding:1.1rem 1.2rem .9rem;border-bottom:1px solid var(--bdr)}
+.tc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}
+.tc-name{font-size:.95rem;font-weight:700;color:var(--wine-d);line-height:1.3}
+.tc-sigla{font-size:.75rem;color:var(--t3);margin-top:.1rem}
+.tc-actions{display:flex;gap:.35rem;flex-shrink:0}
+.icon-btn{width:30px;height:30px;border-radius:6px;border:1px solid var(--bdr);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .15s;color:var(--t5)}
+.icon-btn:hover{border-color:var(--wine);color:var(--wine);background:var(--wine-p)}
+.icon-btn.fav{color:#e53e3e;border-color:#feb2b2;background:#fff5f5}
+.icon-btn.cmp{color:var(--gold);border-color:var(--gold-l);background:var(--gold-p)}
+.tc-areas{display:flex;gap:.4rem;flex-wrap:wrap}
+.area-badge{padding:.18rem .65rem;border-radius:12px;font-size:.72rem;font-weight:600}
+.tc-body{padding:.9rem 1.2rem}
+.tc-row{display:flex;gap:.5rem;margin-bottom:.5rem;font-size:.83rem;color:var(--t7);align-items:flex-start}
+.tc-row-lbl{color:var(--t3);font-size:.75rem;min-width:70px;flex-shrink:0;padding-top:.05rem}
+.tc-skills{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem}
+.tc-skill-tag{padding:.15rem .55rem;border-radius:12px;background:var(--cream-m);color:var(--t5);font-size:.72rem}
+.tc-skill-tag.match{background:var(--wine-p);color:var(--wine-d);font-weight:600}
+.ev-badge{padding:.15rem .55rem;border-radius:5px;font-size:.73rem;font-weight:600}
+.ev-alta{background:#e8f5ee;color:#276749}
+.ev-muito-alta{background:#dbeafe;color:#1d4ed8}
+.ev-moderada{background:#fef3cd;color:#92400e}
+.lic-badge{padding:.15rem .55rem;border-radius:5px;font-size:.73rem;font-weight:600}
+.lic-livre{background:#e8f5ee;color:#276749}
+.lic-nao{background:#e8f5ee;color:#276749}
+.lic-sim{background:#fef3cd;color:#92400e}
+.tc-footer{padding:.8rem 1.2rem;border-top:1px solid var(--bdr);display:flex;gap:.5rem;align-items:center;justify-content:space-between;background:var(--cream)}
+.tc-detail-btn{font-size:.79rem;color:var(--wine);background:none;border:none;cursor:pointer;font-family:inherit;font-weight:600;display:flex;align-items:center;gap:.2rem;transition:color .15s}
+.tc-detail-btn:hover{color:var(--wine-d)}
+.detail-panel{display:none;padding:1rem 1.2rem;border-top:1px solid var(--bdr);background:var(--cream);font-size:.85rem;color:var(--t7)}
+.detail-panel.open{display:block}
+.detail-section{margin-bottom:.9rem}
+.detail-section h4{font-size:.75rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem}
+.detail-section p,.detail-section ul{color:var(--t7);line-height:1.6}
+.detail-section ul{padding-left:1.2rem}
+.detail-section li{margin-bottom:.2rem}
+.note-area{width:100%;padding:.55rem .75rem;border:1.5px solid var(--bdr);border-radius:6px;font-family:inherit;font-size:.82rem;color:var(--t7);background:var(--white);resize:vertical;min-height:60px;transition:border-color .2s}
+.note-area:focus{outline:none;border-color:var(--wine-m)}
+
+/* ── COMPARE ── */
+#modal-compare{position:fixed;inset:0;z-index:500;display:none;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+#modal-compare.open{display:flex}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1}
+.modal-box{position:relative;z-index:2;background:var(--white);border-radius:var(--r);width:100%;max-width:960px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+.modal-head{background:var(--wine);padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.modal-head h2{color:#fff;font-size:1rem}
+.modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:rgba(255,255,255,.25)}
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--bdr)}
+.compare-col{background:var(--white);padding:1.2rem}
+.compare-col h3{font-size:.9rem;color:var(--wine-d);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:1px solid var(--bdr)}
+.compare-row{margin-bottom:.7rem}
+.compare-row-lbl{font-size:.72rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.2rem}
+.compare-row-val{font-size:.85rem;color:var(--t7)}
+
+/* ── ADMIN ── */
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:640px){.admin-grid{grid-template-columns:1fr}}
+.admin-full{grid-column:1/-1}
+.test-db-list{margin-top:1.5rem;display:flex;flex-direction:column;gap:.6rem}
+.db-item{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--cream);border:1px solid var(--bdr);border-radius:var(--rs);font-size:.87rem}
+.db-item-name{font-weight:600;color:var(--t9)}
+.db-item-meta{font-size:.78rem;color:var(--t5)}
+.db-del{background:none;border:none;cursor:pointer;color:#e53e3e;font-size:.8rem;padding:.2rem .5rem;border-radius:4px;transition:background .15s}
+.db-del:hover{background:#fff5f5}
+
+/* ── EMPTY / PLACEHOLDERS ── */
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--t3)}
+.empty-state .es-icon{font-size:3rem;margin-bottom:1rem}
+.empty-state p{font-size:.95rem}
+
+/* ── ALERTS / TAGS ── */
+.alert{padding:.9rem 1.1rem;border-radius:var(--rs);font-size:.85rem;margin-bottom:1rem}
+.alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.alert-warn{background:var(--wine-p);border:1px solid #f5c0c8;color:var(--wine-d)}
+.score-bar{height:5px;background:var(--wine-p);border-radius:3px;margin-top:.25rem}
+.score-fill{height:100%;background:var(--wine);border-radius:3px}
+
+/* ── FABS ── */
+.fab-bar{position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;gap:.6rem;z-index:100}
+.fab{width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:var(--sh-m);transition:all .2s}
+.fab-wine{background:var(--wine);color:#fff}
+.fab-wine:hover{background:var(--wine-d);transform:scale(1.08)}
+.fab-gold{background:var(--gold);color:#fff}
+.fab-gold:hover{background:var(--gold-l);transform:scale(1.08)}
+
+/* ── PRINT ── */
+#print-summary{display:none}
+@media print{
+  body>*{display:none!important}
+  #print-summary{display:block!important;font-family:'Segoe UI',sans-serif;color:#1A1216;background:#fff;padding:0;margin:0}
+}
+.ps-page{max-width:780px;margin:0 auto;padding:2rem}
+.ps-header{border-bottom:3px solid #7B2D3E;padding-bottom:.75rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:flex-end}
+.ps-header h1{font-size:1.1rem;color:#7B2D3E;margin:0}
+.ps-header small{font-size:.75rem;color:#6B5560}
+.ps-section{margin-bottom:1.4rem}
+.ps-section h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;color:#7B2D3E;border-bottom:1px solid #E4DDD6;padding-bottom:.3rem;margin-bottom:.65rem}
+.ps-profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem .8rem;font-size:.85rem}
+.ps-profile-grid span{color:#6B5560;font-size:.72rem;display:block;margin-bottom:.05rem}
+.ps-skills-area{margin-bottom:.5rem}
+.ps-skills-area strong{font-size:.82rem;color:#3D2D32;display:inline-block;min-width:140px}
+.ps-skills-area em{font-size:.8rem;color:#1A1216;font-style:normal}
+.ps-bateria{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
+.ps-bat-chip{background:#7B2D3E;color:#fff;padding:.25rem .75rem;border-radius:20px;font-size:.8rem;font-weight:600}
+.ps-tests-table{width:100%;border-collapse:collapse;font-size:.78rem}
+.ps-tests-table th{background:#7B2D3E;color:#fff;padding:.4rem .6rem;text-align:left;font-weight:600}
+.ps-tests-table td{padding:.4rem .6rem;border-bottom:1px solid #E4DDD6;vertical-align:top}
+.ps-tests-table tr:nth-child(even) td{background:#faf7f5}
+.ps-tests-table .sc{font-size:.7rem;background:#F3EFF9;color:#5b3a8a;border-radius:4px;padding:.1rem .35rem;font-weight:600}
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px){
+  .hdr-nav .nav-btn span{display:none}
+  .step-label{display:none}
+  .results-top{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="hdr-inner">
+    <div class="logo">
+      <div class="logo-icon">🧩</div>
+      <div class="logo-text">
+        <h1>BaterIA Psicopedagógica</h1>
+        <p>Instrumentos sem restrição · Uso psicopedagógico</p>
+      </div>
+    </div>
+    <nav class="hdr-nav">
+      <button class="nav-btn active" onclick="goPage('profile')" id="nb-profile"><span>Perfil</span></button>
+      <button class="nav-btn" onclick="goPage('skills')" id="nb-skills"><span>Habilidades</span></button>
+      <button class="nav-btn" onclick="goPage('results')" id="nb-results"><span>Testes</span></button>
+      <button class="nav-btn" onclick="goPage('fav')" id="nb-fav">❤ <span>Favoritos</span></button>
+      <button class="nav-btn" onclick="goPage('admin')" id="nb-admin">⚙ <span>Admin</span></button>
+    </nav>
+  </div>
+</header>
+
+<!-- ── STEPS ── -->
+<div class="step-bar" id="step-bar">
+  <div class="step-inner">
+    <div class="step-item active" id="s1">
+      <div class="step-circle">1</div>
+      <div class="step-label">Perfil do Paciente</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="s2">
+      <div class="step-circle">2</div>
+      <div class="step-label">Habilidades a Avaliar</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="s3">
+      <div class="step-circle">3</div>
+      <div class="step-label">Testes Sugeridos</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main">
+
+<!-- ── PAGE: PROFILE ── -->
+<div class="page active" id="page-profile">
+  <div class="card" style="max-width:780px;margin:0 auto">
+    <div class="card-header">
+      <div class="card-header-icon">👤</div>
+      <div><h2>Perfil do Paciente</h2><p>Preencha os dados para personalizar as sugestões</p></div>
+    </div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field"><label>Nome (opcional)</label><input type="text" id="p-nome" placeholder="Nome do paciente"></div>
+        <div class="field"><label>Idade *</label><input type="number" id="p-idade" placeholder="Ex: 8" min="2" max="18"></div>
+        <div class="field"><label>Série / Ano Escolar</label>
+          <select id="p-serie">
+            <option value="">Selecione...</option>
+            <option value="creche">Creche (0-2 anos)</option>
+            <option value="pre">Pré-escola (3-5 anos)</option>
+            <option value="1ef">1º ano EF</option>
+            <option value="2ef">2º ano EF</option>
+            <option value="3ef">3º ano EF</option>
+            <option value="4ef">4º ano EF</option>
+            <option value="5ef">5º ano EF</option>
+            <option value="6ef">6º ano EF</option>
+            <option value="7ef">7º ano EF</option>
+            <option value="8ef">8º ano EF</option>
+            <option value="9ef">9º ano EF</option>
+            <option value="em">Ensino Médio</option>
+          </select>
+        </div>
+        <div class="field"><label>Sexo (opcional)</label>
+          <select id="p-sexo">
+            <option value="">Prefiro não informar</option>
+            <option value="M">Masculino</option>
+            <option value="F">Feminino</option>
+          </select>
+        </div>
+        <div class="field"><label>Hipótese Diagnóstica (opcional)</label>
+          <select id="p-hipotese">
+            <option value="">Sem hipótese definida</option>
+            <option value="dislexia">Dislexia</option>
+            <option value="discalculia">Discalculia</option>
+            <option value="disgrafia">Disgrafia / Disortografia</option>
+            <option value="tdah">TDAH / TDA</option>
+            <option value="tea">TEA</option>
+            <option value="di">Deficiência Intelectual</option>
+            <option value="ah">Altas Habilidades / Superdotação</option>
+            <option value="atraso-ling">Atraso de Linguagem</option>
+            <option value="atraso-dev">Atraso Global do Desenvolvimento</option>
+            <option value="ansiedade">Ansiedade / Emocional</option>
+            <option value="dificuldades">Dificuldades de Aprendizagem (sem hipótese)</option>
+          </select>
+        </div>
+        <div class="field"><label>Profissional Avaliadora</label><input type="text" id="p-prof" placeholder="Seu nome"></div>
+        <div class="field field-full"><label>Queixa Principal</label><textarea id="p-queixa" placeholder="Descreva a queixa principal relatada pela família e/ou escola..."></textarea></div>
+        <div class="field field-full"><label>Observações Clínicas</label><textarea id="p-obs" placeholder="Informações relevantes: histórico escolar, intervenções anteriores, comportamento observado..."></textarea></div>
+      </div>
+      <div style="margin-top:1.5rem;display:flex;justify-content:flex-end">
+        <button class="btn btn-wine btn-lg" onclick="goPage('skills')">Selecionar Habilidades →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE: SKILLS ── -->
+<div class="page" id="page-skills">
+  <div style="max-width:860px;margin:0 auto">
+    <div class="alert alert-info" style="margin-bottom:1.2rem">
+      Selecione as habilidades que deseja investigar. Você pode marcar quantas quiser. As tags em <strong style="color:var(--wine)">bordô</strong> já estão selecionadas.
+    </div>
+    <div id="areas-container"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;flex-wrap:wrap;gap:.75rem">
+      <div style="font-size:.85rem;color:var(--t5)">
+        <strong id="skills-count" style="color:var(--wine);font-size:1.05rem">0</strong> habilidades selecionadas
+        <button onclick="clearAllSkills()" style="margin-left:.75rem;font-size:.78rem;padding:.2rem .6rem;border:1px solid var(--bdr-m);background:none;border-radius:5px;cursor:pointer;color:var(--t5);font-family:inherit" title="Limpar tudo">Limpar tudo</button>
+      </div>
+      <div style="display:flex;gap:.75rem">
+        <button class="btn btn-ghost" onclick="goPage('profile')">← Voltar</button>
+        <button class="btn btn-wine btn-lg" onclick="buscarTestes()" id="btn-buscar">Buscar Testes →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE: RESULTS ── -->
+<div class="page" id="page-results">
+  <div class="results-top">
+    <div class="results-count">Encontrados: <strong id="res-count">0</strong> instrumentos</div>
+    <div class="filter-bar">
+      <div class="search-box"><input type="text" id="search-input" placeholder="Buscar por nome..." oninput="filterResults()"></div>
+      <select class="filter-select" id="filter-area" onchange="filterResults()">
+        <option value="">Todas as áreas</option>
+        <option value="leitura">Leitura</option>
+        <option value="escrita">Escrita</option>
+        <option value="aritmetica">Aritmética</option>
+        <option value="funcoesExecutivas">Funções Executivas</option>
+        <option value="linguagem">Linguagem</option>
+        <option value="psicomotricidade">Psicomotricidade</option>
+        <option value="socioemocional">Socioemocional</option>
+        <option value="desenvolvimento">Desenvolvimento</option>
+      </select>
+      <select class="filter-select" id="filter-sort" onchange="filterResults()">
+        <option value="rel">Relevância</option>
+        <option value="az">A → Z</option>
+        <option value="idade">Faixa etária</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="exportarResumo()">🖨 Exportar resumo</button>
+    </div>
+  </div>
+  <div id="bateria-box" style="display:none"></div>
+  <div id="compare-bar" style="display:none" class="alert alert-warn" style="display:flex;align-items:center;gap:.75rem">
+    <span>Comparando: <strong id="cmp-names"></strong></span>
+    <button class="btn btn-wine btn-sm" onclick="openCompare()">Ver comparação</button>
+    <button class="btn btn-ghost btn-sm" onclick="clearCompare()">Limpar</button>
+  </div>
+  <div id="results-container"></div>
+</div>
+
+<!-- ── PAGE: FAVORITES ── -->
+<div class="page" id="page-fav">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon">❤️</div>
+      <div><h2>Testes Favoritados</h2><p>Instrumentos salvos para acesso rápido</p></div>
+    </div>
+    <div class="card-body">
+      <div id="fav-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE: ADMIN ── -->
+<div class="page" id="page-admin">
+  <div class="card" style="max-width:860px;margin:0 auto">
+    <div class="card-header">
+      <div class="card-header-icon">⚙️</div>
+      <div><h2>Banco de Dados</h2><p>Adicione novos instrumentos ao sistema</p></div>
+    </div>
+    <div class="card-body">
+      <div class="admin-grid">
+        <div class="field"><label>Nome Completo *</label><input type="text" id="a-nome" placeholder="Nome do instrumento"></div>
+        <div class="field"><label>Sigla</label><input type="text" id="a-sigla" placeholder="Ex: CONFIAS"></div>
+        <div class="field"><label>Idade Mínima</label><input type="number" id="a-idmin" placeholder="Ex: 4"></div>
+        <div class="field"><label>Idade Máxima</label><input type="number" id="a-idmax" placeholder="Ex: 12"></div>
+        <div class="field"><label>Áreas (vírgulas)</label><input type="text" id="a-areas" placeholder="leitura, escrita"></div>
+        <div class="field"><label>Tempo Médio</label><input type="text" id="a-tempo" placeholder="Ex: 20 a 30 min"></div>
+        <div class="field"><label>Tipo de Aplicação</label><input type="text" id="a-aplic" placeholder="Individual / Coletivo"></div>
+        <div class="field"><label>Evidência Científica</label>
+          <select id="a-ev"><option>Alta</option><option>Muito Alta</option><option>Moderada</option><option>Em validação</option></select>
+        </div>
+        <div class="field admin-full"><label>Habilidades Avaliadas (vírgulas)</label><input type="text" id="a-hab" placeholder="consciência fonológica, fluência leitora"></div>
+        <div class="field admin-full"><label>Objetivo</label><textarea id="a-obj" placeholder="Descreva o objetivo do instrumento..."></textarea></div>
+        <div class="field admin-full"><label>Observações Clínicas</label><textarea id="a-obsv" placeholder="Observações sobre aplicação, cuidados, indicações..."></textarea></div>
+        <div class="field admin-full"><label>O que NÃO avalia</label><textarea id="a-nao" placeholder="Limitações do instrumento..."></textarea></div>
+        <div class="field"><label>Hipóteses Investigadas</label><input type="text" id="a-hip" placeholder="Dislexia, TDAH..."></div>
+        <div class="field"><label>Fonte / Referência</label><input type="text" id="a-ref" placeholder="Autor, ano, editora"></div>
+      </div>
+      <div style="margin-top:1.2rem;display:flex;gap:.75rem">
+        <button class="btn btn-wine" onclick="addTest()">+ Adicionar Instrumento</button>
+        <button class="btn btn-ghost" onclick="clearAdminForm()">Limpar</button>
+      </div>
+      <div class="test-db-list" id="admin-list"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ── COMPARE MODAL ── -->
+<div id="modal-compare">
+  <div class="modal-overlay" onclick="closeCompare()"></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Comparar Instrumentos</h2>
+      <button class="modal-close" onclick="closeCompare()">✕</button>
+    </div>
+    <div id="compare-content" style="padding:1.5rem;overflow-x:auto"></div>
+  </div>
+</div>
+
+<!-- ── FAB ── -->
+<div class="fab-bar" id="fab-bar" style="display:none">
+  <button class="fab fab-wine" onclick="openCompare()" title="Comparar" id="fab-cmp" style="display:none">⚖</button>
+  <button class="fab fab-gold" onclick="scrollTop()" title="Topo">↑</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// AREAS + HABILIDADES
+// ══════════════════════════════════════════
+const AREAS=[
+  {id:'leitura',label:'Leitura',icon:'📖',color:'#7B2D3E',bg:'#F9EEF0',
+   habs:['Consciência fonológica','Consciência fonêmica','Consciência metafonológica','Fluência leitora','Compreensão leitora','Nomeação rápida','Discriminação fonológica','Processos léxicos, sintáticos e semânticos','Manipulação dos sons da fala','Pré-requisitos para alfabetização']},
+  {id:'escrita',label:'Escrita',icon:'✍️',color:'#1a3a5c',bg:'#EEF3F9',
+   habs:['Escrita espontânea','Ortografia regular','Ortografia irregular','Escrita sob ditado','Competência metalinguística','Revisão textual','Grafomotricidade','Caligrafia']},
+  {id:'aritmetica',label:'Aritmética',icon:'🔢',color:'#2a5e3f',bg:'#EEF7F1',
+   habs:['Contagem oral','Princípios da contagem','Cálculo mental','Resolução de problemas','Raciocínio lógico','Sistema de numeração','Fatos numéricos','Fatos aritméticos','Grandezas e medidas','Geometria visual','Leitura e escrita numérica','Relação de magnitude','Representação numérica','Competência aritmética','Competência numérica básica','Dificuldades de aprendizagem em matemática']},
+  {id:'funcoesExecutivas',label:'Funções Executivas',icon:'🧠',color:'#5b3a8a',bg:'#F3EFF9',
+   habs:['Atenção sustentada','Atenção seletiva','Atenção alternada','Controle inibitório','Flexibilidade cognitiva','Planejamento','Organização','Memória de trabalho','Memória a longo prazo','Velocidade de processamento','Tomada de decisão','Autorregulação emocional','Persistência diante de erros']},
+  {id:'linguagem',label:'Linguagem',icon:'💬',color:'#7a4512',bg:'#FBF3EA',
+   habs:['Linguagem receptiva','Linguagem expressiva','Compreensão verbal','Compreensão e interpretação','Fluência verbal','Memória semântica','Memória de trabalho auditiva','Velocidade de processamento','Narrativa oral','Vocabulário']},
+  {id:'psicomotricidade',label:'Psicomotricidade',icon:'🏃',color:'#1a5c5c',bg:'#EEF7F7',
+   habs:['Coordenação motora fina','Coordenação motora grossa','Motricidade global','Praxia','Equilíbrio','Ritmo','Lateralidade','Cinestesia','Imitação de gestos','Orientação espacial','Esquema corporal','Imagem corporal','Integração visomotora']},
+  {id:'socioemocional',label:'Socioemocional',icon:'💛',color:'#7a5c00',bg:'#FBF8E8',
+   habs:['Regulação emocional','Reconhecimento emocional','Autoconceito','Empatia','Tolerância à frustração','Teoria da mente','Habilidades sociais','Autonomia','Autoeficácia','Resolução de conflitos']},
+  {id:'desenvolvimento',label:'Desenvolvimento Infantil',icon:'🌱',color:'#2a5e3f',bg:'#EEF7F1',
+   habs:['Marcos do desenvolvimento','Desenvolvimento global','Desenvolvimento cognitivo','Desenvolvimento da linguagem','Desenvolvimento motor']}
+];
+
+// ══════════════════════════════════════════
+// BANCO DE TESTES — baseado nos instrumentos do Clube RAIZ
+// ══════════════════════════════════════════
+const TESTS_BASE=[
+  // ── DESENVOLVIMENTO INFANTIL ──
+  {id:'idadi',nome:'IDADI – Inventário Dimensional de Avaliação do Desenvolvimento Infantil',sigla:'IDADI',
+   areas:['desenvolvimento'],
+   habs:['Desenvolvimento global','Desenvolvimento cognitivo','Desenvolvimento da linguagem','Desenvolvimento motor','Marcos do desenvolvimento'],
+   idMin:0,idMax:6,objetivo:'Avalia o desenvolvimento infantil em seis domínios: cognitivo, socioemocional, comunicação e linguagem receptiva e expressiva, motricidade ampla e fina e comportamento adaptativo.',
+   aplic:'Inventário respondido por pais ou cuidadores',tempo:'20 a 30 min',licenca:'Compra',matLicenca:'Manual e protocolo disponíveis para compra',
+   evidencia:'Alta',correcao:'Análise por domínio com faixa etária esperada',
+   obs:'Use quando a criança é muito pequena e a queixa envolve atraso — motor, cognitivo, de linguagem ou comportamental. Ideal para bebês e crianças pequenas com suspeita de atraso global.',
+   hipoteses:['Atraso global do desenvolvimento','TEA','Deficiência Intelectual','Atraso motor'],
+   naoAvalia:'Habilidades acadêmicas, funções executivas complexas, comportamento escolar',
+   ref:'Cury & Golfeto. Hogrefe.',tags:['desenvolvimento','bebê','inventário','pais']},
+
+  {id:'portage',nome:'Portage — Manual do Inventário Portage Operacionalizado',sigla:'Portage',
+   areas:['desenvolvimento'],
+   habs:['Marcos do desenvolvimento','Desenvolvimento global','Desenvolvimento cognitivo','Desenvolvimento da linguagem','Desenvolvimento motor','Habilidades sociais'],
+   idMin:0,idMax:6,objetivo:'Lista de verificação de habilidades por área, preenchida por pais ou profissionais a partir de observação direta e interação com a criança.',
+   aplic:'Observação direta e relato dos pais',tempo:'30 a 45 min',licenca:'Não',matLicenca:'Publicado como livro — CORDE/MEC',
+   evidencia:'Alta',correcao:'Checklist por área com linha de base e teto',
+   obs:'Muito usado em estimulação precoce. Use para mapear habilidades do desenvolvimento de forma detalhada e planejar intervenção com bebês e crianças pequenas.',
+   hipoteses:['Atraso global do desenvolvimento','TEA','Deficiência Intelectual'],
+   naoAvalia:'Habilidades acadêmicas, funções executivas complexas',
+   ref:'Bluma et al. (1976). CORDE/MEC.',tags:['desenvolvimento','pré-escolar','checklist','estimulação precoce']},
+
+  // ── HABILIDADES PREDITORAS ──
+  {id:'iar',nome:'IAR – Instrumento de Avaliação do Repertório Básico para a Alfabetização',sigla:'IAR',
+   areas:['leitura'],
+   habs:['Pré-requisitos para alfabetização','Consciência fonológica','Discriminação fonológica'],
+   idMin:5,idMax:7,objetivo:'Avalia pré-requisitos para a alfabetização por meio de tarefas estruturadas com respostas orais, motoras e de apontamento organizadas por habilidade.',
+   aplic:'Individual',tempo:'20 a 30 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Manual com critérios por habilidade',
+   obs:'Use quando a criança tem em torno de 5 a 6 anos e você quer saber se ela tem os pré-requisitos necessários para se alfabetizar. Use antes de iniciar a alfabetização ou quando há dúvida sobre prontidão.',
+   hipoteses:['Risco de dislexia','Atraso na alfabetização'],
+   naoAvalia:'Leitura de palavras, escrita, aritmética',
+   ref:'Batista & Berberian. Livro.',tags:['preditores','alfabetização','pré-escolar']},
+
+  {id:'pred-qualitativo',nome:'Instrumento Qualitativo de Avaliação das Habilidades Preditoras de Leitura e de Escrita',sigla:'Preditores Qualitativos',
+   areas:['leitura','escrita'],
+   habs:['Pré-requisitos para alfabetização','Consciência fonológica','Consciência fonêmica','Manipulação dos sons da fala'],
+   idMin:6,idMax:8,objetivo:'Avaliação qualitativa das habilidades preditoras de leitura e escrita por observação e registro do desempenho da criança em tarefas de linguagem oral e consciência fonológica.',
+   aplic:'Individual',tempo:'20 a 30 min',licenca:'Compra',matLicenca:'Material publicado em livro',
+   evidencia:'Moderada',correcao:'Análise clínica qualitativa',
+   obs:'Complementa instrumentos quantitativos. Use a partir dos 6 anos para avaliação qualitativa dos preditores. Permite análise mais aprofundada do processo, não apenas do produto.',
+   hipoteses:['Risco de dislexia','Atraso na alfabetização'],
+   naoAvalia:'Leitura de palavras, escrita formal, aritmética',
+   ref:'Pestun et al. Artigos e livros.',tags:['preditores','qualitativo','leitura','escrita']},
+
+  {id:'confias',nome:'CONFIAS – Consciência Fonológica: Instrumento de Avaliação Sequencial',sigla:'CONFIAS',
+   areas:['leitura'],
+   habs:['Consciência fonológica','Consciência fonêmica','Manipulação dos sons da fala','Discriminação fonológica','Pré-requisitos para alfabetização'],
+   idMin:4,idMax:8,objetivo:'Avalia a consciência fonológica em dois níveis — silábico e fonêmico — por meio de tarefas de síntese, segmentação, identificação, exclusão, transposição e substituição de sons.',
+   aplic:'Individual',tempo:'20 a 30 min',licenca:'Não',matLicenca:'Manual inclui todos os materiais',
+   evidencia:'Alta',correcao:'Manual com pontuação por tarefa e nível',
+   obs:'Instrumento de referência no Brasil para consciência fonológica. Essencial na investigação de pré-requisitos para alfabetização e rastreamento de risco de dislexia. Publicado como livro.',
+   hipoteses:['Risco de dislexia','Atraso na alfabetização','Transtorno Fonológico'],
+   naoAvalia:'Leitura de palavras, escrita, aritmética, linguagem expressiva ampla',
+   ref:'Moojen et al. (2003). Artmed.',tags:['fonológico','alfabetização','pré-escolar','rastreamento']},
+
+  // ── BATERIA: ANC — LINGUAGEM ORAL ──
+  {id:'tin',nome:'Teste Infantil de Nomeação',sigla:'TIN',
+   areas:['linguagem'],
+   habs:['Vocabulário','Linguagem expressiva','Memória semântica','Nomeação rápida'],
+   idMin:3,idMax:14,objetivo:'Avalia nomeação automática, linguagem expressiva e memória de longo prazo por apresentação de figuras para nomeação oral em confrontação visual.',
+   aplic:'Individual',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Bateria ANC — Linguagem Oral',
+   evidencia:'Alta',correcao:'Registram-se acertos, erros e tempo de latência',
+   obs:'Use quando há lentidão ou dificuldade para nomear objetos, pobreza de vocabulário ou suspeita de memória de longo prazo comprometida. Faz parte da Bateria de Avaliação Neuropsicológica Cognitiva.',
+   hipoteses:['Dislexia','Atraso de linguagem','TEA','Deficiência Intelectual'],
+   naoAvalia:'Vocabulário receptivo, leitura, escrita, aritmética',
+   ref:'Capovilla et al. Bateria ANC — Linguagem Oral.',tags:['nomeação','linguagem','memória','bateria ANC']},
+
+  {id:'disc-fonologica',nome:'Teste de Discriminação Fonológica',sigla:'Discriminação Fonológica',
+   areas:['leitura'],
+   habs:['Discriminação fonológica','Consciência fonológica'],
+   idMin:3,idMax:6,objetivo:'Avalia a capacidade de discriminação de fonemas: a criança ouve pares de palavras ou sílabas e indica se são iguais ou diferentes.',
+   aplic:'Individual',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Bateria ANC — Linguagem Oral',
+   evidencia:'Alta',correcao:'Percentual de acertos com ponto de corte',
+   obs:'Use quando a criança confunde sons parecidos (p/b, t/d, f/v) ou tem dificuldade em perceber diferenças entre fonemas. Muito importante na avaliação de risco para dislexia.',
+   hipoteses:['Risco de dislexia','Transtorno Fonológico','Atraso na alfabetização'],
+   naoAvalia:'Leitura, escrita, aritmética, memória de trabalho',
+   ref:'Capovilla et al. Bateria ANC — Linguagem Oral.',tags:['discriminação','fonológico','pré-escolar','bateria ANC']},
+
+  {id:'rep-palavras',nome:'Teste de Repetição de Palavras e Pseudopalavras',sigla:'Repetição Palavras/Pseudo',
+   areas:['leitura','linguagem'],
+   habs:['Manipulação dos sons da fala','Consciência fonêmica','Memória de trabalho'],
+   idMin:3,idMax:14,objetivo:'Avalia memória de curto prazo fonológica: o avaliador fala palavras e pseudopalavras em ordem crescente de complexidade e a criança repete imediatamente.',
+   aplic:'Individual',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Bateria ANC — Linguagem Oral',
+   evidencia:'Alta',correcao:'Acertos por condição (palavras / pseudopalavras)',
+   obs:'Para avaliar memória fonológica de curto prazo. Use quando há suspeita de memória fonológica frágil, que costuma estar alterada na dislexia.',
+   hipoteses:['Dislexia','Transtorno Fonológico','TDAH'],
+   naoAvalia:'Leitura, escrita, compreensão verbal, aritmética',
+   ref:'Capovilla et al. Bateria ANC — Linguagem Oral.',tags:['memória fonológica','pseudopalavras','dislexia','bateria ANC']},
+
+  {id:'cf-oral',nome:'Prova de Consciência Fonológica por Produção Oral',sigla:'CF Produção Oral',
+   areas:['leitura'],
+   habs:['Consciência fonológica','Consciência fonêmica','Manipulação dos sons da fala'],
+   idMin:3,idMax:14,objetivo:'Avalia a capacidade de manipulação ativa dos sons da fala por tarefas de rima, aliteração, segmentação, síntese, exclusão e transposição de sílabas e fonemas.',
+   aplic:'Individual',tempo:'15 a 20 min',licenca:'Compra',matLicenca:'Bateria ANC — Linguagem Oral',
+   evidencia:'Alta',correcao:'Acertos por tarefa com análise do tipo de habilidade comprometida',
+   obs:'Use quando houver dificuldade em aprender a ler ou escrever. Avalia a manipulação ativa dos sons — essencial para o diagnóstico de dislexia fonológica.',
+   hipoteses:['Dislexia','Transtorno Fonológico','Atraso na alfabetização'],
+   naoAvalia:'Leitura de palavras, escrita, aritmética',
+   ref:'Capovilla et al. Bateria ANC — Linguagem Oral.',tags:['consciência fonológica','produção oral','dislexia','bateria ANC']},
+
+  {id:'cf-figuras',nome:'Prova de Consciência Fonológica por Escolha de Figuras',sigla:'CF Escolha de Figuras',
+   areas:['leitura'],
+   habs:['Consciência fonológica','Consciência fonêmica','Manipulação dos sons da fala'],
+   idMin:6,idMax:10,objetivo:'Avalia a consciência fonológica por resposta não-verbal: a criança aponta para a figura correta entre alternativas, com as mesmas tarefas da prova oral.',
+   aplic:'Individual',tempo:'15 a 20 min',licenca:'Compra',matLicenca:'Bateria ANC — Linguagem Oral',
+   evidencia:'Alta',correcao:'Acertos por tarefa com análise qualitativa',
+   obs:'Alternativa não-verbal à prova oral. Use quando a criança tem dificuldade motora ou de expressão oral que possa comprometer a resposta na versão oral.',
+   hipoteses:['Dislexia','Transtorno Fonológico','TEA'],
+   naoAvalia:'Leitura de palavras, escrita, aritmética',
+   ref:'Capovilla et al. Bateria ANC — Linguagem Oral.',tags:['consciência fonológica','não verbal','figuras','bateria ANC']},
+
+  // ── LEITURA E ESCRITA ──
+  {id:'ippl-r',nome:'IPPL-R – Protocolo de Identificação Precoce dos Problemas de Leitura (Revisado)',sigla:'IPPL-R',
+   areas:['leitura'],
+   habs:['Pré-requisitos para alfabetização','Consciência fonológica','Nomeação rápida','Manipulação dos sons da fala'],
+   idMin:6,idMax:8,objetivo:'Identificação precoce de escolares em risco para problemas de leitura por meio de tarefas que avaliam consciência fonológica, nomeação rápida, memória fonológica e conhecimento do princípio alfabético.',
+   aplic:'Individual',tempo:'20 a 30 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Pontuação por subteste com identificação de risco',
+   obs:'Use quando a criança está no 1º ou 2º ano e você quer fazer rastreio de risco para dislexia antes que as dificuldades se consolidem. Permite intervenção preventiva precoce.',
+   hipoteses:['Risco de dislexia','Atraso na alfabetização'],
+   naoAvalia:'Leitura de texto, escrita, aritmética, funções executivas',
+   ref:'Teles. IPPL-R.',tags:['rastreio','dislexia','preventivo','1º 2º ano']},
+
+  {id:'tde2',nome:'TDE II – Teste de Desempenho Escolar',sigla:'TDE II',
+   areas:['leitura','escrita','aritmetica'],
+   habs:['Fluência leitora','Escrita sob ditado','Ortografia regular','Ortografia irregular','Cálculo mental','Resolução de problemas','Fatos numéricos'],
+   idMin:6,idMax:15,objetivo:'Avalia o desempenho escolar nas áreas de leitura, escrita e aritmética por meio de leitura de palavras em voz alta, ditado de palavras e operações aritméticas escritas, com normas por série.',
+   aplic:'Individual e coletivo (parcialmente)',tempo:'60 a 90 min',licenca:'Compra',matLicenca:'Manual, protocolo e livro de estímulos — Pearson',
+   evidencia:'Muito Alta',correcao:'Manual com tabelas normativas por série escolar',
+   obs:'É o teste padrão para suspeita de dificuldades de aprendizagem no Brasil. Use quando você precisa de uma visão geral do desempenho escolar com normatização brasileira robusta.',
+   hipoteses:['Dislexia','Discalculia','Disgrafia','Disortografia','TDAH','Dificuldades de aprendizagem'],
+   naoAvalia:'Processos cognitivos subjacentes, consciência fonológica, funções executivas, linguagem oral',
+   ref:'Stein (2011). TDE II. Pearson.',tags:['desempenho escolar','normativo','leitura','escrita','matemática']},
+
+  {id:'pcl-r',nome:'PCL-R – Protocolo Cognitivo-Linguístico',sigla:'PCL-R',
+   areas:['leitura','escrita','funcoesExecutivas','linguagem'],
+   habs:['Fluência leitora','Compreensão leitora','Escrita sob ditado','Competência metalinguística','Consciência fonológica','Memória de trabalho','Velocidade de processamento','Vocabulário'],
+   idMin:8,idMax:11,objetivo:'Bateria de tarefas escritas e orais cobrindo leitura, escrita, metafonologia, memória operacional fonológica, processamento auditivo e visual, velocidade de processamento e raciocínio lógico.',
+   aplic:'Individual e coletivo',tempo:'60 a 90 min',licenca:'Compra',matLicenca:'Manual e protocolos',
+   evidencia:'Alta',correcao:'Perfil por domínio cognitivo-linguístico',
+   obs:'Use quando a queixa é complexa e você quer cruzar vários dados cognitivos e linguísticos. Vai além do desempenho — gera um perfil completo. Excelente para investigação de dislexia com perfil misto.',
+   hipoteses:['Dislexia','TDAH','Dificuldades de aprendizagem complexas'],
+   naoAvalia:'Aritmética avançada, psicomotricidade, socioemocional',
+   ref:'Seabra & Capovilla. PCL-R.',tags:['cognitivo-linguístico','perfil','dislexia','bateria']},
+
+  {id:'pcs',nome:'PCS – Prova de Consciência Sintática',sigla:'PCS',
+   areas:['leitura','linguagem'],
+   habs:['Competência metalinguística','Processos léxicos, sintáticos e semânticos','Compreensão verbal','Linguagem receptiva'],
+   idMin:6,idMax:10,objetivo:'Avalia competências metassintáticas: julgamento gramatical, correção gramatical, correção de frases com incorreções e categorização de palavras por classe gramatical.',
+   aplic:'Individual',tempo:'15 a 20 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Acertos por tarefa com análise da consciência gramatical',
+   obs:'Use quando houver dificuldade na construção textual ou em compreender a estrutura das frases. Importante na investigação de dislexia sintática e dificuldades de escrita.',
+   hipoteses:['Dislexia','Dificuldades de escrita','Atraso de linguagem'],
+   naoAvalia:'Fonologia, aritmética, funções executivas, psicomotricidade',
+   ref:'Capovilla & Capovilla. PCS.',tags:['sintaxe','metalinguagem','gramática','leitura']},
+
+  {id:'nomea',nome:'NOMEA – Teste de Nomeação de Estímulos Alternados',sigla:'NOMEA',
+   areas:['leitura','funcoesExecutivas'],
+   habs:['Nomeação rápida','Fluência leitora','Atenção seletiva','Velocidade de processamento'],
+   idMin:6,idMax:14,objetivo:'Avalia processos visuais linguísticos, atencionais e executivos e fluência de nomeação: a criança nomeia em voz alta séries de estímulos alternados (letras, números, figuras, cores) o mais rapidamente possível.',
+   aplic:'Individual',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Manual e pranchas de estímulos',
+   evidencia:'Alta',correcao:'Tempo de execução e erros por série',
+   obs:'Use quando você suspeita de dificuldades em fluência de leitura e nomeação. Muito útil na investigação de dislexia. A nomeação de estímulos alternados é especialmente sensível ao componente atencional.',
+   hipoteses:['Dislexia','TDAH','Dificuldades de fluência leitora'],
+   naoAvalia:'Compreensão leitora, escrita, aritmética, consciência fonológica',
+   ref:'Seabra et al. NOMEA.',tags:['nomeação rápida','fluência','dislexia','atenção']},
+
+  {id:'tena',nome:'TENA – Teste de Nomeação Automática',sigla:'TENA',
+   areas:['leitura','funcoesExecutivas'],
+   habs:['Nomeação rápida','Velocidade de processamento','Fluência leitora'],
+   idMin:3,idMax:10,objetivo:'Avalia a nomeação seriada rápida de cores, objetos, letras e números — a criança nomeia séries de estímulos o mais rápido possível; o tempo de execução é o principal indicador.',
+   aplic:'Individual',tempo:'5 a 10 min',licenca:'Compra',matLicenca:'Manual e pranchas',
+   evidencia:'Alta',correcao:'Tempo de execução por série com comparação normativa',
+   obs:'Use quando você quer avaliar a nomeação seriada rápida, habilidade preditora de fluência leitora. Use especialmente em pré-escolares e início do EF. A lentidão em RAN é marcador robusto de dislexia.',
+   hipoteses:['Dislexia','Risco de dislexia','Dificuldades de fluência'],
+   naoAvalia:'Compreensão, escrita, aritmética, consciência fonológica profunda',
+   ref:'Seabra et al. TENA.',tags:['RAN','nomeação rápida','pré-escolar','dislexia']},
+
+  {id:'tclpp',nome:'TCLPP – Teste de Competência de Leitura de Palavras e Pseudopalavras',sigla:'TCLPP',
+   areas:['leitura'],
+   habs:['Processos léxicos, sintáticos e semânticos','Consciência fonêmica','Fluência leitora'],
+   idMin:6,idMax:11,objetivo:'Avalia a competência de leitura silenciosa de palavras isoladas: a criança lê palavras e pseudopalavras e indica se correspondem a uma figura, identificando qual rota de leitura é usada.',
+   aplic:'Coletivo',tempo:'15 a 25 min',licenca:'Compra',matLicenca:'Manual, protocolo e caderno de estímulos',
+   evidencia:'Alta',correcao:'Acertos diferenciados por tipo de item (rota fonológica vs. lexical)',
+   obs:'Use na investigação de dislexia ou dificuldades de decodificação. Aplicação coletiva facilita o uso em contexto escolar. Permite identificar qual rota de leitura está comprometida.',
+   hipoteses:['Dislexia','Dificuldades de decodificação','Atraso na alfabetização'],
+   naoAvalia:'Compreensão leitora, escrita, aritmética, consciência fonológica oral',
+   ref:'Capovilla & Capovilla. Memnon.',tags:['rotas de leitura','palavras','pseudopalavras','coletivo']},
+
+  {id:'prolec-ser',nome:'PROLEC-SE-R – Provas de Avaliação dos Processos de Leitura (EF II e Médio)',sigla:'PROLEC-SE-R',
+   areas:['leitura'],
+   habs:['Processos léxicos, sintáticos e semânticos','Fluência leitora','Compreensão leitora'],
+   idMin:11,idMax:17,objetivo:'Avalia dificuldades de leitura em processos léxicos, sintáticos e semânticos por tarefas de leitura em voz alta, decisão lexical e compreensão de frases e textos.',
+   aplic:'Individual',tempo:'40 a 60 min',licenca:'Compra',matLicenca:'Manual, protocolo e caderno — Pearson',
+   evidencia:'Alta',correcao:'Índice de acertos e velocidade por subteste',
+   obs:'Use quando o adolescente tem queixa de leitura — lê devagar, com pouca compreensão ou evita ler. Versão do PROLEC para EF II e Ensino Médio.',
+   hipoteses:['Dislexia','Dificuldades de leitura no adolescente'],
+   naoAvalia:'Escrita, aritmética, funções executivas, linguagem oral',
+   ref:'Cuetos et al. Pearson.',tags:['PROLEC','adolescente','EF II','EM','leitura']},
+
+  {id:'prolec',nome:'PROLEC – Provas de Avaliação dos Processos de Leitura',sigla:'PROLEC',
+   areas:['leitura'],
+   habs:['Processos léxicos, sintáticos e semânticos','Fluência leitora','Compreensão leitora','Consciência fonêmica'],
+   idMin:7,idMax:11,objetivo:'Avalia dificuldades de leitura: identificação de letras, processos léxicos, sintáticos e semânticos por tarefas de identificação de letras, leitura de palavras/pseudopalavras e compreensão.',
+   aplic:'Individual',tempo:'40 a 60 min',licenca:'Compra',matLicenca:'Manual, protocolo e caderno — Pearson',
+   evidencia:'Muito Alta',correcao:'Índice de acertos e velocidade por subteste com percentis',
+   obs:'Use quando você precisa entender por que uma criança do 2º ao 5º ano tem dificuldade para ler. Permite identificar qual processo de leitura está comprometido, fundamental para o diagnóstico de dislexia.',
+   hipoteses:['Dislexia','Dificuldades de leitura','TDAH'],
+   naoAvalia:'Escrita, aritmética, funções executivas específicas, linguagem oral',
+   ref:'Cuetos et al. Pearson.',tags:['PROLEC','processos de leitura','dislexia','2º ao 5º']},
+
+  {id:'proade',nome:'Proade – Protocolo de Avaliação das Dificuldades Escolares',sigla:'Proade',
+   areas:['leitura','escrita','aritmetica','linguagem'],
+   habs:['Fluência leitora','Compreensão leitora','Escrita espontânea','Escrita sob ditado','Cálculo mental','Linguagem receptiva','Linguagem expressiva'],
+   idMin:6,idMax:11,objetivo:'Avalia dificuldades escolares em linguagem oral, leitura, escrita e aritmética com possibilidade de aplicação coletiva em ambiente escolar.',
+   aplic:'Individual e coletivo',tempo:'50 a 70 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Moderada',correcao:'Análise por área com categorias de desempenho',
+   obs:'Use quando a queixa é ampla e você precisa de um mapeamento geral. Ótimo para triagem inicial em contexto escolar. Permite rastreio coletivo com análise individual posterior.',
+   hipoteses:['Dificuldades de aprendizagem','Dislexia','Discalculia'],
+   naoAvalia:'Processos cognitivos subjacentes, funções executivas específicas',
+   ref:'Capovilla et al. Proade.',tags:['triagem','escolar','coletivo','mapeamento geral']},
+
+  {id:'compreensao-expositivo',nome:'Avaliação da Compreensão Leitora de Textos Expositivos',sigla:'Compreensão de Texto',
+   areas:['leitura'],
+   habs:['Compreensão leitora','Processos léxicos, sintáticos e semânticos','Memória semântica'],
+   idMin:7,idMax:14,objetivo:'Avalia processos subjacentes à compreensão de textos informativos: a criança lê textos expositivos e responde questões de múltipla escolha.',
+   aplic:'Individual e coletivo',tempo:'20 a 30 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Acertos com análise dos processos de compreensão',
+   obs:'Use quando a criança lê as palavras corretamente mas não entende o que leu — especialmente textos informativos. Importante para diferenciação entre dislexia e hiperlexia/transtorno de compreensão.',
+   hipoteses:['Dificuldades de compreensão leitora','Hiperlexia','TEA','Dislexia'],
+   naoAvalia:'Decodificação, escrita, aritmética, funções executivas',
+   ref:'Cunha & Capovilla. Publicação nacional.',tags:['compreensão','texto expositivo','leitura']},
+
+  // ── BATERIA ANC — LEITURA, ESCRITA E ARITMÉTICA ──
+  {id:'teste-contrastivo',nome:'Teste Contrastivo de Compreensão Auditiva e de Leitura',sigla:'Contrastivo Compreensão',
+   areas:['leitura','linguagem'],
+   habs:['Compreensão leitora','Linguagem receptiva','Compreensão verbal'],
+   idMin:6,idMax:11,objetivo:'Avalia e compara compreensão auditiva e compreensão de leitura silenciosa: a criança responde questões após ouvir e após ler um texto.',
+   aplic:'Individual',tempo:'20 a 25 min',licenca:'Compra',matLicenca:'Bateria ANC — Leitura, Escrita e Aritmética',
+   evidencia:'Alta',correcao:'Comparação direta entre os dois modos de compreensão',
+   obs:'Use quando há dúvida se a dificuldade está na decodificação ou na compreensão em si. Se a compreensão auditiva é boa mas a de leitura é ruim, sugere problema de decodificação.',
+   hipoteses:['Dislexia','Dificuldades de compreensão','Hiperlexia'],
+   naoAvalia:'Escrita, aritmética, funções executivas, linguagem expressiva',
+   ref:'Capovilla et al. Bateria ANC.',tags:['compreensão','contrastivo','auditivo','leitura','bateria ANC']},
+
+  {id:'ditado-anc',nome:'Prova de Escrita Sob Ditado (versão reduzida) — Bateria ANC',sigla:'Ditado ANC',
+   areas:['escrita'],
+   habs:['Escrita sob ditado','Ortografia regular','Ortografia irregular','Competência metalinguística'],
+   idMin:6,idMax:11,objetivo:'Avalia a escrita na condição de ditado: o avaliador dita palavras com diferentes padrões ortográficos e a criança escreve. Erros são analisados qualitativa e quantitativamente.',
+   aplic:'Individual e coletivo',tempo:'15 a 20 min',licenca:'Compra',matLicenca:'Bateria ANC — Leitura, Escrita e Aritmética',
+   evidencia:'Alta',correcao:'Categorização de erros por tipo (trocas fonológicas, visuais, omissões)',
+   obs:'Use sempre que houver queixa de erros ortográficos, trocas de letras na escrita ou dificuldade em escrever palavras ditadas. A categorização dos erros orienta a hipótese diagnóstica.',
+   hipoteses:['Disortografia','Dislexia','Disgrafia','TDAH'],
+   naoAvalia:'Escrita espontânea, leitura, aritmética',
+   ref:'Capovilla et al. Bateria ANC.',tags:['ditado','ortografia','análise de erro','bateria ANC']},
+
+  // ── ARITMÉTICA ──
+  {id:'aritmetica-anc',nome:'Prova de Aritmética — Bateria ANC',sigla:'Aritmética ANC',
+   areas:['aritmetica'],
+   habs:['Sistema de numeração','Fatos numéricos','Cálculo mental','Resolução de problemas','Contagem oral','Grandezas e medidas'],
+   idMin:6,idMax:11,objetivo:'Avalia competência aritmética: escrita por extenso e algébrica, sequência numérica, grandeza numérica, cálculos básicos e resolução de problemas.',
+   aplic:'Individual e coletivo',tempo:'20 a 30 min',licenca:'Compra',matLicenca:'Bateria ANC — Leitura, Escrita e Aritmética',
+   evidencia:'Alta',correcao:'Pontuação por subteste com categorias de erro',
+   obs:'É o instrumento básico para suspeita de discalculia nesta bateria. Avalia múltiplos aspectos da competência aritmética com análise qualitativa dos erros.',
+   hipoteses:['Discalculia','Dificuldades em matemática','TDAH'],
+   naoAvalia:'Leitura, escrita, funções executivas, linguagem',
+   ref:'Capovilla et al. Bateria ANC.',tags:['aritmética','discalculia','bateria ANC','cálculo']},
+
+  {id:'pronumero',nome:'PRONUMERO – Bateria de Avaliação do Processamento Numérico e Cálculo',sigla:'PRONUMERO',
+   areas:['aritmetica'],
+   habs:['Sistema de numeração','Cálculo mental','Resolução de problemas','Fatos numéricos','Contagem oral','Princípios da contagem'],
+   idMin:7,idMax:11,objetivo:'Avalia processamento numérico e cálculo: leitura e escrita de números, transcodificação, comparação numérica, cálculo e resolução de problemas narrativos.',
+   aplic:'Individual',tempo:'30 a 40 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Pontuação por subteste com identificação da etapa comprometida',
+   obs:'Use quando você quer ir mais fundo na avaliação aritmética — identifica qual etapa do processamento numérico está comprometida. Mais específico que a Prova ANC.',
+   hipoteses:['Discalculia','Dificuldades em matemática','TDAH'],
+   naoAvalia:'Leitura, escrita, funções executivas, linguagem',
+   ref:'Rosselli & Ardila. PRONUMERO.',tags:['processamento numérico','discalculia','cálculo','específico']},
+
+  {id:'promat',nome:'PROMAT – Roteiro para Sondagem de Habilidades Matemáticas',sigla:'PROMAT',
+   areas:['aritmetica'],
+   habs:['Fatos numéricos','Cálculo mental','Resolução de problemas','Sistema de numeração','Raciocínio lógico'],
+   idMin:6,idMax:11,objetivo:'Roteiro de sondagem das habilidades matemáticas com tarefas práticas e análise qualitativa das estratégias usadas pela criança.',
+   aplic:'Individual',tempo:'25 a 35 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Moderada',correcao:'Análise qualitativa das estratégias com pontuação',
+   obs:'Use quando você quer um olhar mais amplo e qualitativo sobre as habilidades matemáticas. Bom para complementar instrumentos quantitativos como o ZAREKI ou a Prova ANC.',
+   hipoteses:['Discalculia','Dificuldades em matemática'],
+   naoAvalia:'Leitura, escrita, funções executivas, linguagem',
+   ref:'Mamede. PROMAT.',tags:['matemática','sondagem','qualitativo','estratégias']},
+
+  // ── FUNÇÕES COGNITIVAS E EXECUTIVAS — BATERIA AZUL ──
+  {id:'cancelamento-anc',nome:'Teste de Atenção por Cancelamento — Bateria Neuropsicológica',sigla:'Cancelamento',
+   areas:['funcoesExecutivas'],
+   habs:['Atenção seletiva','Atenção sustentada','Velocidade de processamento'],
+   idMin:5,idMax:14,objetivo:'Avalia atenção seletiva com demandas de alternância e sustentação: a criança marca alvos específicos em folhas com distratores, pontuando-se acertos, omissões e erros por comissão.',
+   aplic:'Individual e coletivo',tempo:'5 a 10 min',licenca:'Compra',matLicenca:'Bateria Neuropsicológica — Volume Azul',
+   evidencia:'Alta',correcao:'Acertos, omissões e erros dentro de tempo determinado',
+   obs:'Use quando há queixa de desatenção, impulsividade ou dificuldade de sustentar o foco. Muito útil na investigação de TDAH. Parte da Bateria Neuropsicológica Cognitiva (volume azul).',
+   hipoteses:['TDAH','TDA','Dificuldades de concentração'],
+   naoAvalia:'Atenção alternada, memória de trabalho, planejamento, habilidades acadêmicas',
+   ref:'Seabra et al. Bateria Neuropsicológica Cognitiva — Azul.',tags:['atenção','cancelamento','TDAH','bateria azul']},
+
+  {id:'trilhas-ab',nome:'Teste de Trilhas: Partes A e B — Bateria Neuropsicológica',sigla:'Trilhas A e B',
+   areas:['funcoesExecutivas'],
+   habs:['Flexibilidade cognitiva','Atenção seletiva','Atenção alternada','Velocidade de processamento'],
+   idMin:6,idMax:14,objetivo:'Avalia flexibilidade cognitiva, percepção, atenção visual, atenção sustentada, rastreamento visuomotor e velocidade de processamento: Parte A (numérica) e Parte B (alternando números e letras).',
+   aplic:'Individual',tempo:'5 a 10 min',licenca:'Compra',matLicenca:'Bateria Neuropsicológica — Volume Azul',
+   evidencia:'Muito Alta',correcao:'Tempo de execução e número de erros por parte',
+   obs:'A Parte B é especialmente sensível para funções executivas. Use quando você quer avaliar flexibilidade cognitiva e velocidade de processamento em crianças a partir dos 6 anos.',
+   hipoteses:['TDAH','Dificuldades executivas','TEA'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, memória de trabalho verbal',
+   ref:'Seabra et al. Bateria Neuropsicológica Cognitiva — Azul.',tags:['trilhas','flexibilidade','executivo','bateria azul']},
+
+  {id:'trilhas-pre',nome:'Teste de Trilhas para Pré-Escolares — Bateria Neuropsicológica',sigla:'Trilhas Pré-Escolares',
+   areas:['funcoesExecutivas'],
+   habs:['Flexibilidade cognitiva','Atenção seletiva','Atenção alternada','Velocidade de processamento'],
+   idMin:4,idMax:6,objetivo:'Avalia flexibilidade cognitiva, atenção visual e rastreamento visuomotor adaptado para pré-escolares: a criança conecta figuras de cachorros e ossos em sequência alternada.',
+   aplic:'Individual',tempo:'5 a 10 min',licenca:'Compra',matLicenca:'Bateria Neuropsicológica — Volume Azul',
+   evidencia:'Alta',correcao:'Tempo de execução e erros',
+   obs:'Versão adaptada das Trilhas para crianças de 4 a 6 anos. Use quando o mesmo perfil de investigação executiva se aplica a crianças menores, em idade pré-escolar.',
+   hipoteses:['TDAH','Atraso do desenvolvimento','TEA'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, aritmética',
+   ref:'Seabra et al. Bateria Neuropsicológica Cognitiva — Azul.',tags:['trilhas','pré-escolar','executivo','bateria azul']},
+
+  {id:'torre-azul',nome:'Teste da Torre de Londres — Bateria Neuropsicológica',sigla:'Torre de Londres',
+   areas:['funcoesExecutivas'],
+   habs:['Planejamento','Organização','Tomada de decisão','Resolução de problemas','Persistência diante de erros'],
+   idMin:11,idMax:14,objetivo:'Avalia capacidade de planejamento e resolução de problemas: a criança move peças coloridas entre pinos para atingir configuração-alvo no menor número de movimentos possível.',
+   aplic:'Individual',tempo:'15 a 20 min',licenca:'Compra',matLicenca:'Bateria Neuropsicológica — Volume Azul',
+   evidencia:'Alta',correcao:'Número de acertos, movimentos e tempo de planejamento',
+   obs:'Use quando você quer avaliar planejamento e resolução de problemas em etapas. Sensível para dificuldades de organização e controle executivo. Faz parte da bateria azul.',
+   hipoteses:['TDAH','TEA','Dificuldades de organização'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, atenção sustentada',
+   ref:'Seabra et al. Bateria Neuropsicológica Cognitiva — Azul.',tags:['planejamento','executivo','torre','bateria azul']},
+
+  // ── BATERIA ANC — MEMÓRIA DE TRABALHO ──
+  {id:'corsi',nome:'Tarefa Span de Blocos – Corsi',sigla:'Corsi',
+   areas:['funcoesExecutivas'],
+   habs:['Memória de trabalho','Atenção sustentada'],
+   idMin:4,idMax:10,objetivo:'Avalia memória de trabalho visuoespacial: o avaliador toca sequências de blocos e a criança reproduz na ordem direta e depois inversa, com comprimento crescente.',
+   aplic:'Individual',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Bateria ANC — Memória de Trabalho (Vol. 4)',
+   evidencia:'Alta',correcao:'Amplitude máxima de sequência nas condições direta e inversa',
+   obs:'Para avaliar memória de trabalho visuoespacial. Use quando houver dificuldade em lembrar sequências visuais, tarefas espaciais ou seguimento de instruções com componente espacial.',
+   hipoteses:['TDAH','TEA','Dificuldades de aprendizagem'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, memória verbal',
+   ref:'Corsi (1972). Bateria ANC Vol. 4.',tags:['memória de trabalho','visuoespacial','Corsi','bateria ANC']},
+
+  {id:'span-digitos',nome:'Tarefa Span de Dígitos',sigla:'Span de Dígitos',
+   areas:['funcoesExecutivas'],
+   habs:['Memória de trabalho','Atenção sustentada'],
+   idMin:4,idMax:10,objetivo:'Avalia memória de trabalho fonológica: o avaliador fala sequências de números e a criança repete na ordem direta e depois inversa, com comprimento crescente.',
+   aplic:'Individual',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Bateria ANC — Memória de Trabalho (Vol. 4)',
+   evidencia:'Alta',correcao:'Amplitude máxima nas condições direta e inversa',
+   obs:'Para avaliar memória de trabalho fonológica. Muito sensível para dificuldades em leitura, escrita e seguimento de instrução. A condição inversa avalia componente executivo central.',
+   hipoteses:['TDAH','Dislexia','Dificuldades de aprendizagem'],
+   naoAvalia:'Memória visuoespacial, habilidades acadêmicas, linguagem expressiva',
+   ref:'Wechsler. Bateria ANC Vol. 4.',tags:['memória de trabalho','fonológico','dígitos','bateria ANC']},
+
+  // ── BATERIA ANC — TMEC ──
+  {id:'tmec',nome:'TMEC – Tarefa de Mentalização para Crianças',sigla:'TMEC',
+   areas:['socioemocional'],
+   habs:['Teoria da mente','Empatia','Habilidades sociais'],
+   idMin:4,idMax:11,objetivo:'Avalia como as crianças compreendem emoções, pensamentos e intenções por meio de tarefas com histórias, figuras e cenas onde a criança atribui estados mentais a personagens.',
+   aplic:'Individual',tempo:'20 a 30 min',licenca:'Compra',matLicenca:'Bateria ANC — Vol. 5',
+   evidencia:'Alta',correcao:'Acertos por nível de complexidade de mentalização',
+   obs:'Fundamental na investigação de TEA. Use quando você quer saber se a criança compreende que outras pessoas têm estados mentais diferentes dos dela. Avalia a progressão da teoria da mente.',
+   hipoteses:['TEA','Dificuldades sociais','TDAH'],
+   naoAvalia:'Habilidades acadêmicas, motor, linguagem formal',
+   ref:'Capovilla et al. Bateria ANC Vol. 5.',tags:['teoria da mente','TEA','mentalização','bateria ANC']},
+
+  // ── BATERIA: LINGUAGEM E FUNÇÕES EXECUTIVAS ──
+  {id:'fluencia-verbal',nome:'Tarefa de Fluência Verbal',sigla:'Fluência Verbal',
+   areas:['linguagem','funcoesExecutivas'],
+   habs:['Fluência verbal','Vocabulário','Memória semântica','Atenção seletiva'],
+   idMin:6,idMax:12,objetivo:'Avalia evocação livre, fonêmica e semântica: a criança evoca palavras de uma categoria semântica ou iniciadas por uma letra em tempo determinado (geralmente 1 minuto).',
+   aplic:'Individual',tempo:'5 a 10 min',licenca:'Compra',matLicenca:'Bateria Linguagem e Funções Executivas em Crianças',
+   evidencia:'Muito Alta',correcao:'Quantidade de palavras por categoria com análise de clustering e switching',
+   obs:'Use quando há pobreza de vocabulário ou lentidão na recuperação de palavras. Sensível para linguagem, memória semântica e funções executivas. Normas por faixa etária disponíveis.',
+   hipoteses:['Atraso de linguagem','TEA','TDAH','Dificuldades de aprendizagem'],
+   naoAvalia:'Vocabulário receptivo, leitura, escrita, aritmética',
+   ref:'Seabra et al. Bateria Linguagem e FE em Crianças.',tags:['fluência verbal','semântica','fonêmica','executivo']},
+
+  {id:'geracao-aleatoria',nome:'Geração Aleatória de Números',sigla:'Geração Aleatória',
+   areas:['funcoesExecutivas'],
+   habs:['Memória de trabalho','Controle inibitório','Flexibilidade cognitiva'],
+   idMin:6,idMax:12,objetivo:'Avalia memória de trabalho e controle inibitório: a criança gera uma sequência de números de forma aleatória e analisa-se a capacidade de inibir padrões automáticos.',
+   aplic:'Individual',tempo:'5 a 10 min',licenca:'Compra',matLicenca:'Bateria Linguagem e Funções Executivas em Crianças',
+   evidencia:'Alta',correcao:'Índices de aleatoriedade e inibição de padrões',
+   obs:'Use quando você quer avaliar memória de trabalho e controle inibitório de forma específica. Complementa bem outros instrumentos de funções executivas.',
+   hipoteses:['TDAH','Dificuldades executivas','TEA'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, atenção sustentada',
+   ref:'Seabra et al. Bateria Linguagem e FE em Crianças.',tags:['inibição','memória de trabalho','executivo','bateria FE']},
+
+  {id:'hayling-infantil',nome:'Teste Hayling Infantil',sigla:'Hayling Infantil',
+   areas:['funcoesExecutivas'],
+   habs:['Velocidade de processamento','Flexibilidade cognitiva','Controle inibitório'],
+   idMin:6,idMax:12,objetivo:'Avalia velocidade de processamento e flexibilidade cognitiva: a criança completa frases com palavra relacionada (velocidade) e depois não relacionada (inibição).',
+   aplic:'Individual',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Bateria Linguagem e Funções Executivas em Crianças',
+   evidencia:'Alta',correcao:'Velocidade e erros nas duas condições',
+   obs:'Use quando há rigidez cognitiva ou lentidão no processamento. A condição de inibição é especialmente sensível para o controle inibitório e flexibilidade.',
+   hipoteses:['TDAH','TEA','Dificuldades de flexibilidade cognitiva'],
+   naoAvalia:'Habilidades acadêmicas, linguagem ampla, aritmética',
+   ref:'Seabra et al. Bateria Linguagem e FE em Crianças.',tags:['inibição','velocidade','flexibilidade','bateria FE']},
+
+  {id:'narrativa-oral-anc',nome:'Discurso Narrativo Oral Infantil',sigla:'Narrativa Oral Infantil',
+   areas:['linguagem'],
+   habs:['Narrativa oral','Linguagem expressiva','Fluência verbal','Memória semântica','Vocabulário'],
+   idMin:6,idMax:12,objetivo:'Avalia linguagem, organização de ideias, memória, coesão, coerência e vocabulário: a criança conta uma história a partir de sequência de figuras.',
+   aplic:'Individual',tempo:'10 a 20 min',licenca:'Compra',matLicenca:'Bateria Linguagem e Funções Executivas em Crianças',
+   evidencia:'Moderada',correcao:'Análise de organização, coesão, coerência, vocabulário e comprimento',
+   obs:'Use quando há dificuldade em se expressar oralmente ou organizar o pensamento na fala. Muito útil na avaliação de TEA (coerência central) e TDAH (desorganização narrativa).',
+   hipoteses:['TEA','TDAH','Atraso de linguagem'],
+   naoAvalia:'Leitura, escrita, aritmética, fonologia',
+   ref:'Seabra et al. Bateria Linguagem e FE em Crianças.',tags:['narrativa oral','linguagem','coerência','bateria FE']},
+
+  {id:'narrativa-escrita',nome:'Discurso Narrativo Escrito Infantil',sigla:'Narrativa Escrita Infantil',
+   areas:['escrita','linguagem'],
+   habs:['Escrita espontânea','Revisão textual','Competência metalinguística','Narrativa oral','Vocabulário'],
+   idMin:7,idMax:12,objetivo:'Avalia organização de ideias, estruturação de textos com coesão e coerência, vocabulário e aplicação de regras gramaticais: a criança escreve história a partir de sequência de figuras.',
+   aplic:'Individual',tempo:'15 a 25 min',licenca:'Compra',matLicenca:'Bateria Linguagem e Funções Executivas em Crianças',
+   evidencia:'Moderada',correcao:'Análise de estrutura textual, coesão, coerência, vocabulário e gramática',
+   obs:'Use quando a queixa envolve dificuldade em produzir textos organizados, com coesão e vocabulário adequado. Compare com a versão oral para diferenciar problema de escrita de problema de linguagem.',
+   hipoteses:['Disgrafia','Disortografia','Dislexia','TEA'],
+   naoAvalia:'Leitura, aritmética, funções executivas formais',
+   ref:'Seabra et al. Bateria Linguagem e FE em Crianças.',tags:['narrativa escrita','texto','coesão','bateria FE']},
+
+  // ── FUNÇÕES EXECUTIVAS — INSTRUMENTOS INDEPENDENTES ──
+  {id:'token-test',nome:'Token Test — Versão para Crianças',sigla:'Token Test',
+   areas:['linguagem','funcoesExecutivas'],
+   habs:['Linguagem receptiva','Compreensão verbal','Memória de trabalho','Controle inibitório','Atenção sustentada'],
+   idMin:6,idMax:13,objetivo:'Avalia compreensão verbal, linguagem receptiva e memória operacional: o avaliador dá comandos verbais de complexidade crescente e a criança manipula peças coloridas de formas e tamanhos variados.',
+   aplic:'Individual',tempo:'10 a 20 min',licenca:'Não',matLicenca:'Peças podem ser confeccionadas — protocolo em domínio público',
+   evidencia:'Alta',correcao:'Acertos por nível de complexidade das instruções',
+   obs:'Use quando você quer avaliar compreensão verbal e linguagem receptiva, especialmente em crianças que parecem não entender instruções complexas. Material pode ser confeccionado com cartões coloridos.',
+   hipoteses:['Atraso de linguagem','TEA','TDAH','Déficit de processamento auditivo'],
+   naoAvalia:'Leitura, escrita, aritmética, linguagem expressiva',
+   ref:'De Renzi & Vignolo (1962). Domínio público.',tags:['compreensão verbal','linguagem receptiva','material próprio','grátis']},
+
+  {id:'stroop',nome:'Teste Stroop — Versão para Crianças',sigla:'Stroop',
+   areas:['funcoesExecutivas'],
+   habs:['Atenção seletiva','Controle inibitório','Velocidade de processamento'],
+   idMin:7,idMax:90,objetivo:'Avalia atenção seletiva, capacidade de manter foco, velocidade de processamento e controle inibitório: a criança nomeia cores de retângulos e depois a cor da tinta em palavras conflitantes.',
+   aplic:'Individual',tempo:'5 a 10 min',licenca:'Não',matLicenca:'Material pode ser confeccionado',
+   evidencia:'Muito Alta',correcao:'Tempo e erros nas condições simples e de interferência',
+   obs:'Use para avaliar controle inibitório e atenção seletiva. Muito usado na investigação de TDAH e funções executivas. O efeito Stroop (interferência cor-palavra) é robusto e clinicamente relevante.',
+   hipoteses:['TDAH','Dificuldades de controle inibitório'],
+   naoAvalia:'Memória de trabalho, planejamento, habilidades acadêmicas',
+   ref:'Stroop (1935). Domínio público.',tags:['Stroop','inibição','atenção','grátis']},
+
+  {id:'7fig7pal',nome:'7 Figuras, 7 Palavras — Avaliação de Memória',sigla:'7 Figuras 7 Palavras',
+   areas:['funcoesExecutivas'],
+   habs:['Memória de trabalho','Atenção sustentada'],
+   idMin:4,idMax:90,objetivo:'Avalia memória de curto e longo prazo e memória de reconhecimento auditiva e visual por apresentação sequencial de figuras e palavras para memorização imediata, demorada e de reconhecimento.',
+   aplic:'Individual',tempo:'10 a 15 min',licenca:'Não',matLicenca:'Material reproduzível',
+   evidencia:'Moderada',correcao:'Acertos nas três fases: imediata, demorada e reconhecimento',
+   obs:'Use quando você quer avaliar memória de curto e longo prazo de forma rápida e sem restrição de faixa etária. Permite comparar memória visual e auditiva no mesmo instrumento.',
+   hipoteses:['TDAH','Dificuldades de aprendizagem','Dislexia'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, funções executivas complexas',
+   ref:'Publicação nacional. Material reproduzível.',tags:['memória','figuras','palavras','livre']},
+
+  {id:'mfft-br',nome:'MFFT-BR — Matching Familiar Figures Test',sigla:'MFFT-BR',
+   areas:['funcoesExecutivas'],
+   habs:['Controle inibitório','Velocidade de processamento','Tomada de decisão'],
+   idMin:12,idMax:59,objetivo:'Avalia controle inibitório, impulsividade e estilo cognitivo reflexivo x impulsivo: a criança escolhe entre alternativas a figura idêntica ao modelo, registrando-se tempo e erros.',
+   aplic:'Individual',tempo:'15 a 25 min',licenca:'Compra',matLicenca:'Manual e pranchas de estímulos',
+   evidencia:'Alta',correcao:'Classificação em reflexivo, impulsivo, rápido/acurado ou lento/inexato',
+   obs:'Use quando você quer saber se a pessoa tem estilo cognitivo reflexivo ou impulsivo. Especialmente útil na investigação de TDAH em adolescentes e adultos a partir dos 12 anos.',
+   hipoteses:['TDAH','Impulsividade','Dificuldades de tomada de decisão'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, memória de trabalho verbal',
+   ref:'Kagan. Versão brasileira.',tags:['impulsividade','reflexivo','estilo cognitivo','adolescente']},
+
+  {id:'tol-br',nome:'ToL-BR – Torre de Londres Versão Informatizada',sigla:'ToL-BR',
+   areas:['funcoesExecutivas'],
+   habs:['Planejamento','Organização','Tomada de decisão','Resolução de problemas'],
+   idMin:10,idMax:59,objetivo:'Versão informatizada da Torre de Londres: o participante manipula peças virtuais para atingir configuração-alvo e o computador registra movimentos, tempo e eficiência automaticamente.',
+   aplic:'Individual (computador)',tempo:'15 a 20 min',licenca:'Compra',matLicenca:'Software licenciado',
+   evidencia:'Alta',correcao:'Automático: movimentos, tempo de planejamento, eficiência por item',
+   obs:'Use para avaliar planejamento em crianças maiores, adolescentes e adultos. A versão informatizada facilita a correção e registra mais variáveis que a versão física.',
+   hipoteses:['TDAH','TEA','Dificuldades de organização e planejamento'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, atenção sustentada',
+   ref:'Seabra et al. Versão brasileira informatizada.',tags:['planejamento','informatizado','adolescente','executivo']},
+
+  {id:'cinco-pontos',nome:'Teste dos Cinco Pontos',sigla:'Cinco Pontos',
+   areas:['funcoesExecutivas'],
+   habs:['Flexibilidade cognitiva','Planejamento','Tomada de decisão'],
+   idMin:6,idMax:15,objetivo:'Avalia funções executivas não-verbais: a criança cria o maior número possível de figuras diferentes conectando pontos em um grid, pontuando-se produção total e flexibilidade.',
+   aplic:'Individual',tempo:'5 a 10 min',licenca:'Compra',matLicenca:'Manual e folhas de resposta',
+   evidencia:'Alta',correcao:'Total de figuras únicas e índice de flexibilidade',
+   obs:'Use para avaliar funções executivas sem depender de linguagem. Ideal inclusive em crianças com dificuldades de leitura e escrita que não comprometam a execução do teste.',
+   hipoteses:['TDAH','TEA','Dificuldades executivas'],
+   naoAvalia:'Habilidades acadêmicas, linguagem, atenção sustentada',
+   ref:'Regard et al. Versão brasileira.',tags:['não verbal','flexibilidade','executivo','independente de leitura']},
+
+  // ── ASPECTOS MOTORES ──
+  {id:'pop-tt',nome:'Protocolo de Avaliação Psicomotora (POP-TT)',sigla:'POP-TT',
+   areas:['psicomotricidade'],
+   habs:['Coordenação motora fina','Coordenação motora grossa','Lateralidade','Esquema corporal','Imagem corporal','Praxia','Equilíbrio','Orientação espacial'],
+   idMin:4,idMax:12,objetivo:'Avalia desenvolvimento psicomotor: cinestesia, lateralidade, imagem proprioceptiva, imitação de gestos, desenho da figura humana, praxia global e fina, coordenação e preferência manual.',
+   aplic:'Individual',tempo:'40 a 60 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Moderada',correcao:'Análise observacional com registro estruturado',
+   obs:'Use quando há queixa de dificuldades motoras — letra feia, desajeitamento, problemas de lateralidade ou coordenação. Use quando o corpo também faz parte da queixa.',
+   hipoteses:['Disgrafia','TDAH','Transtorno do Desenvolvimento da Coordenação','TEA'],
+   naoAvalia:'Leitura, escrita formal, aritmética, funções executivas',
+   ref:'Fonseca; Protocolos publicados.',tags:['psicomotricidade','motor','lateralidade','corpo']},
+
+  {id:'aval-psicomotora',nome:'Avaliação Psicomotora à Luz da Psicologia e da Psicopedagogia',sigla:'Aval. Psicomotora',
+   areas:['psicomotricidade'],
+   habs:['Coordenação motora fina','Coordenação motora grossa','Equilíbrio','Praxia','Lateralidade','Esquema corporal','Imagem corporal','Orientação espacial'],
+   idMin:3,idMax:12,objetivo:'Detecta e mede a potencialidade e dificuldades psicomotoras por meio de observação clínica e tarefas práticas para os sete fatores psicomotores, com registro qualitativo e quantitativo.',
+   aplic:'Individual',tempo:'45 a 60 min',licenca:'Compra',matLicenca:'Livro com protocolo integrado',
+   evidencia:'Moderada',correcao:'Qualitativo e quantitativo com análise por fator psicomotor',
+   obs:'Referência aprofundada sobre avaliação psicomotora para detectar e mensurar potencialidades e dificuldades motoras com base psicopedagógica.',
+   hipoteses:['Disgrafia','Atraso motor','TDAH','Dificuldades de aprendizagem'],
+   naoAvalia:'Leitura, escrita formal, aritmética, linguagem oral',
+   ref:'Fonseca; Ajuriaguerra. Livro.',tags:['psicomotricidade','avaliação aprofundada','qualitativo']},
+
+  {id:'edm',nome:'EDM — Escala de Desenvolvimento Motor',sigla:'EDM',
+   areas:['psicomotricidade','desenvolvimento'],
+   habs:['Coordenação motora fina','Coordenação motora grossa','Motricidade global','Equilíbrio','Lateralidade','Ritmo','Cinestesia','Esquema corporal','Orientação espacial'],
+   idMin:2,idMax:11,objetivo:'Avalia o desenvolvimento motor por meio de 6 baterias: motricidade fina, motricidade global, equilíbrio, esquema corporal, organização espacial e organização temporal/rítmica. Gera Quociente Motor Geral (QMG) e idade motora por área.',
+   aplic:'Individual',tempo:'30 a 45 min',licenca:'Compra',matLicenca:'Manual, protocolo e material de aplicação (Rosa Neto)',
+   evidencia:'Alta',correcao:'Normas por faixa etária — transforma desempenho em idade motora e QMG (muito superior, superior, normal alto, normal médio, normal baixo, inferior, muito inferior)',
+   obs:'Instrumento de referência para avaliação do desenvolvimento motor no Brasil. Use quando há queixa motora (desajeitamento, dificuldades de escrita, atraso motor) ou suspeita de Transtorno do Desenvolvimento da Coordenação. Permite traçar perfil motor detalhado por área.',
+   hipoteses:['Transtorno do Desenvolvimento da Coordenação','Atraso motor','Disgrafia','TDAH','TEA','Deficiência Intelectual'],
+   naoAvalia:'Leitura, escrita formal, aritmética, funções executivas, linguagem',
+   ref:'Rosa Neto (2002). EDM. Editora DIOESC.',tags:['motor','desenvolvimento motor','QMG','Rosa Neto','psicomotricidade']},
+
+  // ── RASTREIO — TDAH ──
+  {id:'etdah-pais',nome:'ETDAH Pais — Escala de Triagem do TDAH para Pais',sigla:'ETDAH Pais',
+   areas:['funcoesExecutivas','socioemocional'],
+   habs:['Atenção sustentada','Controle inibitório','Autorregulação emocional','Regulação emocional'],
+   idMin:6,idMax:17,objetivo:'Escala de Likert respondida pelos pais com itens descrevendo comportamentos observados no ambiente familiar relacionados ao TDAH: regulação emocional, hiperatividade/impulsividade e atenção.',
+   aplic:'Autopreenchimento — pais',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Escore por subescala com ponto de corte',
+   obs:'Use quando há suspeita de TDAH e você quer coletar a perspectiva dos pais sobre o comportamento da criança em ambiente familiar. Complementa ETDAH II (professores) e ETDAH CriAd (criança).',
+   hipoteses:['TDAH','TOD','Dificuldades de autorregulação'],
+   naoAvalia:'Habilidades acadêmicas, cognitivas, motoras',
+   ref:'Rohde et al. ETDAH.',tags:['TDAH','pais','rastreio','comportamento']},
+
+  {id:'etdah-criad',nome:'ETDAH CriAd — Autoavaliação de Sintomas do TDAH',sigla:'ETDAH CriAd',
+   areas:['funcoesExecutivas','socioemocional'],
+   habs:['Atenção sustentada','Controle inibitório','Autorregulação emocional'],
+   idMin:6,idMax:15,objetivo:'Escala de Likert de autorrelato respondida pela própria criança ou adolescente com itens sobre atenção, hiperatividade e impulsividade.',
+   aplic:'Autopreenchimento — criança/adolescente',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Escore por subescala com análise do perfil autorrelatado',
+   obs:'Use quando você quer a autoavaliação da própria criança ou adolescente sobre seus sintomas de TDAH. Complementa a perspectiva dos pais. Interessante para comparar autopercepção x relato parental.',
+   hipoteses:['TDAH','Ansiedade','TOD'],
+   naoAvalia:'Habilidades acadêmicas, cognitivas, motor',
+   ref:'Rohde et al. ETDAH.',tags:['TDAH','autorrelato','criança','adolescente']},
+
+  {id:'etdah-ii',nome:'ETDAH II — Escala de Triagem do TDAH para Professores',sigla:'ETDAH II',
+   areas:['funcoesExecutivas','socioemocional'],
+   habs:['Atenção sustentada','Controle inibitório','Autorregulação emocional','Persistência diante de erros'],
+   idMin:6,idMax:18,objetivo:'Escala de Likert respondida pelo professor com itens sobre comportamentos no contexto escolar relacionados ao TDAH.',
+   aplic:'Autopreenchimento — professor',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Escore por subescala com ponto de corte',
+   obs:'Use quando você quer a perspectiva do professor. Fundamental porque os sintomas na escola podem ser muito diferentes de casa. Parte da bateria ETDAH com versões paralelas.',
+   hipoteses:['TDAH','TOD','Dificuldades de concentração e comportamento escolar'],
+   naoAvalia:'Habilidades acadêmicas específicas, cognitivas, motor',
+   ref:'Rohde et al. ETDAH.',tags:['TDAH','professores','escola','rastreio']},
+
+  {id:'etdah-ad',nome:'ETDAH AD — Escala de Triagem do TDAH para Adolescentes e Adultos',sigla:'ETDAH AD',
+   areas:['funcoesExecutivas','socioemocional'],
+   habs:['Atenção sustentada','Controle inibitório','Autorregulação emocional','Tomada de decisão'],
+   idMin:12,idMax:87,objetivo:'Escala de Likert com versão de autorrelato e para informante externo, cobrindo sintomas de TDAH em múltiplos contextos de vida de adolescentes e adultos.',
+   aplic:'Autopreenchimento — autorrelato e informante',tempo:'10 a 15 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Escore por subescala com comparação entre respondentes',
+   obs:'Use quando o paciente é adolescente ou adulto e você quer rastrear sintomas de TDAH. Inclui autoavaliação e perspectiva externa — fundamental para comparação entre contextos.',
+   hipoteses:['TDAH no adolescente/adulto','Ansiedade','Dificuldades executivas'],
+   naoAvalia:'Habilidades acadêmicas, cognitivas, motoras',
+   ref:'Rohde et al. ETDAH.',tags:['TDAH','adulto','adolescente','autorrelato']},
+
+  {id:'snap4',nome:'SNAP-IV — Escala de Avaliação de TDAH',sigla:'SNAP-IV',
+   areas:['funcoesExecutivas','socioemocional'],
+   habs:['Atenção sustentada','Controle inibitório','Autorregulação emocional'],
+   idMin:6,idMax:17,objetivo:'Escala de Likert respondida por pais ou professores com itens baseados nos critérios diagnósticos do DSM para TDAH e transtorno opositor desafiante.',
+   aplic:'Autopreenchimento — pais e professores',tempo:'10 min',licenca:'Não',matLicenca:'Domínio público — disponível online gratuitamente',
+   evidencia:'Alta',correcao:'Média por subescala com ponto de corte ≥2,5',
+   obs:'Gratuito e de fácil acesso. Use quando você precisa de uma triagem rápida. Pode ser aplicado por pais ou professores. Compare pais x professores para análise contextual.',
+   hipoteses:['TDAH','TOD'],
+   naoAvalia:'Habilidades acadêmicas, cognitivas, motoras ou de linguagem',
+   ref:'Swanson (1992). Domínio público.',tags:['TDAH','grátis','pais','professores','rápido']},
+
+  // ── RASTREIO — TEA ──
+  {id:'srs2',nome:'SRS-2 — Escala de Responsividade Social',sigla:'SRS-2',
+   areas:['socioemocional'],
+   habs:['Teoria da mente','Habilidades sociais','Empatia','Regulação emocional'],
+   idMin:2,idMax:90,objetivo:'Escala de Likert respondida por pais ou professores com 65 itens sobre comportamentos sociais observados no cotidiano, mensurando sintomas associados ao TEA.',
+   aplic:'Autopreenchimento — pais ou professores',tempo:'15 a 20 min',licenca:'Compra',matLicenca:'Manual e protocolo — Western Psychological Services',
+   evidencia:'Muito Alta',correcao:'Escore total e por subescala com percentis',
+   obs:'Use quando há suspeita de TEA e a queixa envolve dificuldades de comunicação, interação social ou comportamentos atípicos. Ampla faixa etária. Uma das escalas mais utilizadas para rastreio de TEA.',
+   hipoteses:['TEA','Dificuldades sociais severas','TDAH com componente social'],
+   naoAvalia:'Habilidades acadêmicas, cognitivas, motoras',
+   ref:'Constantino & Gruber (2012). SRS-2.',tags:['TEA','rastreio','social','pais','professores']},
+
+  {id:'protea-r',nome:'PROTEA-R — Protocolo de Avaliação do Espectro do Autismo',sigla:'PROTEA-R',
+   areas:['socioemocional','linguagem','desenvolvimento'],
+   habs:['Teoria da mente','Habilidades sociais','Linguagem receptiva','Linguagem expressiva','Marcos do desenvolvimento'],
+   idMin:2,idMax:5,objetivo:'Identifica sinais precoces de autismo por combinação de observação direta estruturada e relato dos cuidadores, com situações padronizadas de brincar e interação.',
+   aplic:'Individual com pais presentes',tempo:'60 a 90 min',licenca:'Compra',matLicenca:'Manual e kit de materiais de brincar',
+   evidencia:'Alta',correcao:'Análise qualitativa e quantitativa por domínio comportamental',
+   obs:'Use para identificação precoce de sinais de autismo em bebês e crianças pequenas (24 a 60 meses). Combina observação direta estruturada com relato dos pais — abordagem mais completa que escalas só de relato.',
+   hipoteses:['TEA','Atraso global do desenvolvimento'],
+   naoAvalia:'Habilidades acadêmicas, aritmética, funções executivas complexas',
+   ref:'Bosa et al. PROTEA-R.',tags:['TEA','identificação precoce','bebê','observação direta']},
+
+  {id:'tracos-autisticos',nome:'Escala de Traços Autísticos',sigla:'Traços Autísticos',
+   areas:['socioemocional'],
+   habs:['Teoria da mente','Habilidades sociais','Regulação emocional'],
+   idMin:2,idMax:18,objetivo:'Avalia sintomas associados ao TEA por escala de observação e relato com itens sobre comportamentos sociais, comunicativos e repetitivos, respondida por pais ou profissionais.',
+   aplic:'Autopreenchimento — pais ou profissionais',tempo:'10 a 15 min',licenca:'Não',matLicenca:'Escala disponível na literatura',
+   evidencia:'Moderada',correcao:'Soma por domínio com análise do perfil',
+   obs:'Use quando há suspeita de TEA e você quer um instrumento gratuito de rastreio de sintomas. Complementa outros instrumentos de rastreio mais específicos.',
+   hipoteses:['TEA','Dificuldades sociais'],
+   naoAvalia:'Habilidades acadêmicas, cognitivas, motoras',
+   ref:'Publicações nacionais diversas.',tags:['TEA','rastreio','grátis','comportamento']},
+
+  {id:'cars',nome:'CARS — Escala de Avaliação do Autismo Infantil',sigla:'CARS',
+   areas:['socioemocional','linguagem'],
+   habs:['Teoria da mente','Habilidades sociais','Linguagem receptiva','Linguagem expressiva','Regulação emocional'],
+   idMin:2,idMax:18,objetivo:'O avaliador classifica a criança em 15 domínios com base em observação direta e informações dos pais, usando escala de 1 (normal) a 4 (gravemente anormal).',
+   aplic:'Observação direta + relato dos pais',tempo:'20 a 30 min',licenca:'Não',matLicenca:'Escala publicada na literatura — sem licença necessária',
+   evidencia:'Alta',correcao:'Pontuação total com categorias de severidade (leve/moderado/grave)',
+   obs:'Use para classificar a presença e intensidade de sintomas de autismo em diferentes contextos. Não precisa de licença. Permite estimar gravidade do quadro.',
+   hipoteses:['TEA'],
+   naoAvalia:'Habilidades acadêmicas, cognitivas formais, motoras',
+   ref:'Schopler et al. (1980). Domínio público.',tags:['TEA','CARS','observação','grátis']},
+
+  // ── RASTREIO — TEA E DI ──
+  {id:'efa',nome:'EFA — Escala de Funcionamento Adaptativo',sigla:'EFA',
+   areas:['socioemocional','desenvolvimento'],
+   habs:['Habilidades sociais','Autonomia','Desenvolvimento global'],
+   idMin:6,idMax:15,objetivo:'Avalia déficits no funcionamento adaptativo e rastreio de transtornos do neurodesenvolvimento (TEA e DI): questionário respondido por pais ou cuidadores sobre habilidades nos domínios conceitual, social e prático.',
+   aplic:'Autopreenchimento — pais ou cuidadores',tempo:'15 a 20 min',licenca:'Compra',matLicenca:'Manual e protocolo',
+   evidencia:'Alta',correcao:'Escore por domínio com comparação normativa',
+   obs:'Use quando você suspeita de TEA ou Deficiência Intelectual e quer avaliar como a criança se vira nas demandas do dia a dia. Avalia funcionamento adaptativo — essencial para diagnóstico diferencial DI x TEA.',
+   hipoteses:['Deficiência Intelectual','TEA','Atraso global do desenvolvimento'],
+   naoAvalia:'Habilidades acadêmicas específicas, cognição formal',
+   ref:'Bordin et al. EFA.',tags:['funcionamento adaptativo','DI','TEA','comportamento adaptativo']},
+
+  // ── RASTREIO — AH/SD ──
+  {id:'tiahs',nome:'TIAH/S — Triagem para Identificação de Altas Habilidades/Superdotação',sigla:'TIAH/S',
+   areas:['desenvolvimento'],
+   habs:['Desenvolvimento cognitivo','Desenvolvimento global'],
+   idMin:9,idMax:15,objetivo:'Identifica sinais precoces de altas habilidades em intelecto geral, habilidades acadêmicas, liderança, criatividade e talento artístico por escalas respondidas por pais, professores e pelo próprio aluno.',
+   aplic:'Escalas paralelas — pais, professores e aluno',tempo:'20 a 30 min',licenca:'Compra',matLicenca:'Manual com correção informatizada',
+   evidencia:'Alta',correcao:'Correção informatizada com perfil por domínio',
+   obs:'Use quando você percebe uma criança com desempenho muito acima do esperado, criatividade intensa, liderança ou talento artístico marcante. Inclui perspectivas múltiplas.',
+   hipoteses:['Altas Habilidades/Superdotação'],
+   naoAvalia:'Habilidades específicas deficitárias, transtornos de aprendizagem',
+   ref:'Pérez & Freitas. TIAH/S.',tags:['AH/SD','altas habilidades','superdotação','rastreio']},
+
+  {id:'manual-ahsd',nome:'Manual de Identificação de Altas Habilidades/Superdotação',sigla:'Manual AH/SD',
+   areas:['desenvolvimento'],
+   habs:['Desenvolvimento cognitivo','Desenvolvimento global'],
+   idMin:3,idMax:90,objetivo:'Instrumento qualitativo com indicadores observacionais e de relato para identificar características de AH/SD em múltiplos domínios e faixas etárias, do pré-escolar à fase adulta.',
+   aplic:'Observação e relato',tempo:'30 a 60 min',licenca:'Compra',matLicenca:'Livro publicado',
+   evidencia:'Alta',correcao:'Análise qualitativa com indicadores por domínio e faixa etária',
+   obs:'Use quando você quer uma abordagem mais abrangente para identificar AH/SD. Cobre do pré-escolar à fase adulta com indicadores adaptados. Importante: AH/SD não exclui dupla excepcionalidade.',
+   hipoteses:['Altas Habilidades/Superdotação'],
+   naoAvalia:'Diagnóstico de transtornos de aprendizagem específicos',
+   ref:'Pérez & Freitas (2011). Apprehendere.',tags:['AH/SD','altas habilidades','qualitativo','amplo']}
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+const S={
+  page:'profile',
+  profile:{},
+  selectedSkills:new Set(),
+  favorites:new Set(JSON.parse(localStorage.getItem('sp_fav')||'[]')),
+  notes:JSON.parse(localStorage.getItem('sp_notes')||'{}'),
+  extraTests:JSON.parse(localStorage.getItem('sp_tests')||'[]'),
+  compareList:[],
+  results:[],
+  allResults:[]
+};
+function saveFav(){localStorage.setItem('sp_fav',JSON.stringify([...S.favorites]))}
+function saveNotes(){localStorage.setItem('sp_notes',JSON.stringify(S.notes))}
+function saveExtra(){localStorage.setItem('sp_tests',JSON.stringify(S.extraTests))}
+function allTests(){return[...TESTS_BASE,...S.extraTests]}
+
+// Area colors map
+const AREA_COLORS={
+  leitura:{c:'#7B2D3E',bg:'#F9EEF0'},
+  escrita:{c:'#1a3a5c',bg:'#EEF3F9'},
+  aritmetica:{c:'#2a5e3f',bg:'#EEF7F1'},
+  funcoesExecutivas:{c:'#5b3a8a',bg:'#F3EFF9'},
+  linguagem:{c:'#7a4512',bg:'#FBF3EA'},
+  psicomotricidade:{c:'#1a5c5c',bg:'#EEF7F7'},
+  socioemocional:{c:'#7a5c00',bg:'#FBF8E8'},
+  desenvolvimento:{c:'#2a5e3f',bg:'#EEF7F1'}
+};
+const AREA_LABELS={leitura:'Leitura',escrita:'Escrita',aritmetica:'Aritmética',funcoesExecutivas:'Funções Executivas',linguagem:'Linguagem',psicomotricidade:'Psicomotricidade',socioemocional:'Socioemocional',desenvolvimento:'Desenvolvimento'};
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function goPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nb-'+p).classList.add('active');
+  const stepPages=['profile','skills','results'];
+  document.getElementById('step-bar').style.display=stepPages.includes(p)?'block':'none';
+  document.getElementById('fab-bar').style.display=(p==='results')?'flex':'none';
+  ['s1','s2','s3'].forEach(s=>document.getElementById(s).className='step-item');
+  if(p==='profile')document.getElementById('s1').classList.add('active');
+  if(p==='skills'){document.getElementById('s1').classList.add('done');document.getElementById('s2').classList.add('active')}
+  if(p==='results'){document.getElementById('s1').classList.add('done');document.getElementById('s2').classList.add('done');document.getElementById('s3').classList.add('active')}
+  S.page=p;
+  window.scrollTo(0,0);
+  if(p==='fav')renderFavPage();
+  if(p==='admin')renderAdminList();
+}
+
+// ══════════════════════════════════════════
+// BUILD AREAS UI
+// ══════════════════════════════════════════
+function buildAreas(){
+  const c=document.getElementById('areas-container');
+  c.innerHTML=AREAS.map(a=>`
+  <div class="area-block">
+    <button class="area-toggle" onclick="toggleArea('${a.id}',this)" id="at-${a.id}">
+      <div class="area-icon" style="background:${a.bg};color:${a.color}">${a.icon}</div>
+      <span class="area-name">${a.label}</span>
+      <span class="area-count zero" id="ac-${a.id}">0</span>
+      <span class="area-chevron">▼</span>
+    </button>
+    <div class="area-body" id="ab-${a.id}">
+      <div class="area-actions">
+        <button onclick="selAllArea('${a.id}')">Selecionar todas</button>
+        <button onclick="clearArea('${a.id}')">Limpar área</button>
+      </div>
+      <div class="skill-tags">${a.habs.map(h=>`<span class="skill-tag" onclick="toggleSkill(this,'${a.id}')">${h}</span>`).join('')}</div>
+    </div>
+  </div>`).join('');
+}
+function toggleArea(id,btn){
+  const body=document.getElementById('ab-'+id);
+  btn.classList.toggle('open');
+  body.classList.toggle('open');
+}
+function toggleSkill(el,areaId){
+  const skill=el.textContent;
+  if(S.selectedSkills.has(skill)){S.selectedSkills.delete(skill);el.classList.remove('sel')}
+  else{S.selectedSkills.add(skill);el.classList.add('sel')}
+  updateAreaCount(areaId);
+  document.getElementById('skills-count').textContent=S.selectedSkills.size;
+}
+function updateAreaCount(areaId){
+  const area=AREAS.find(a=>a.id===areaId);
+  const cnt=area.habs.filter(h=>S.selectedSkills.has(h)).length;
+  const el=document.getElementById('ac-'+areaId);
+  el.textContent=cnt;el.className=cnt>0?'area-count':'area-count zero';
+}
+function selAllArea(id){
+  const area=AREAS.find(a=>a.id===id);
+  area.habs.forEach(h=>{
+    S.selectedSkills.add(h);
+    document.querySelectorAll('#ab-'+id+' .skill-tag').forEach(el=>{if(el.textContent===h)el.classList.add('sel')});
+  });
+  updateAreaCount(id);
+  document.getElementById('skills-count').textContent=S.selectedSkills.size;
+}
+function clearArea(id){
+  const area=AREAS.find(a=>a.id===id);
+  area.habs.forEach(h=>{S.selectedSkills.delete(h)});
+  document.querySelectorAll('#ab-'+id+' .skill-tag').forEach(el=>el.classList.remove('sel'));
+  updateAreaCount(id);
+  document.getElementById('skills-count').textContent=S.selectedSkills.size;
+}
+function clearAllSkills(){
+  S.selectedSkills.clear();
+  document.querySelectorAll('.skill-tag').forEach(el=>el.classList.remove('sel'));
+  AREAS.forEach(a=>updateAreaCount(a.id));
+  document.getElementById('skills-count').textContent=0;
+}
+
+// ══════════════════════════════════════════
+// SCORING + SEARCH
+// ══════════════════════════════════════════
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function scoreTest(t){
+  const age=parseInt(document.getElementById('p-idade').value);
+  if(age&&(age<t.idMin||age>t.idMax))return -1;
+  let sc=0;
+  S.selectedSkills.forEach(sk=>{
+    if(t.habs.some(h=>norm(h).includes(norm(sk))||norm(sk).includes(norm(h))))sc+=3;
+  });
+  const hip=document.getElementById('p-hipotese').value;
+  if(hip&&t.hipoteses){t.hipoteses.forEach(h=>{if(norm(h).includes(norm(hip))||norm(hip).includes(norm(h)))sc+=2})}
+  return sc;
+}
+function buscarTestes(){
+  const tests=allTests();
+  S.profile.nome=document.getElementById('p-nome').value;
+  S.profile.idade=document.getElementById('p-idade').value;
+  const scored=tests.map(t=>({...t,score:scoreTest(t)})).filter(t=>t.score>=0).sort((a,b)=>b.score-a.score);
+  S.allResults=scored;
+  S.results=scored;
+  goPage('results');
+  filterResults();
+  renderBateriaMinima();
+}
+function filterResults(){
+  const search=norm(document.getElementById('search-input').value||'');
+  const area=document.getElementById('filter-area').value;
+  const sort=document.getElementById('filter-sort').value;
+  let list=S.allResults;
+  if(search)list=list.filter(t=>norm(t.nome).includes(search)||norm(t.sigla||'').includes(search));
+  if(area)list=list.filter(t=>t.areas.includes(area));
+  if(sort==='az')list=[...list].sort((a,b)=>a.nome.localeCompare(b.nome));
+  else if(sort==='idade')list=[...list].sort((a,b)=>a.idMin-b.idMin);
+  document.getElementById('res-count').textContent=list.length;
+  renderTestGrid(list,'results-container');
+}
+function renderBateriaMinima(){
+  const top=S.allResults.filter(t=>t.score>0).slice(0,5);
+  if(!top.length){document.getElementById('bateria-box').style.display='none';return}
+  document.getElementById('bateria-box').style.display='block';
+  document.getElementById('bateria-box').innerHTML=`
+  <div class="bateria-card">
+    <div class="bateria-title">⭐ Bateria Mínima Sugerida — ${top.length} instrumentos com maior relevância para este perfil</div>
+    <div class="bateria-items">${top.map(t=>`<div class="bateria-tag" onclick="scrollToTest('${t.id}')"><strong>${t.sigla||t.nome.split('–')[0].trim()}</strong></div>`).join('')}</div>
+  </div>`;
+}
+function scrollToTest(id){
+  const el=document.getElementById('tc-'+id);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// ══════════════════════════════════════════
+// RENDER TEST CARDS
+// ══════════════════════════════════════════
+function renderTestGrid(list,containerId){
+  const c=document.getElementById(containerId);
+  if(!list.length){c.innerHTML='<div class="empty-state"><div class="es-icon">🔍</div><p>Nenhum instrumento encontrado com os filtros atuais.</p></div>';return}
+  c.innerHTML='<div class="test-grid">'+list.map(t=>testCardHTML(t)).join('')+'</div>';
+}
+function testCardHTML(t){
+  const isFav=S.favorites.has(t.id);
+  const isCmp=S.compareList.includes(t.id);
+  const matchSkills=t.habs.filter(h=>[...S.selectedSkills].some(sk=>norm(h).includes(norm(sk))||norm(sk).includes(norm(h))));
+  const areaHTML=t.areas.map(a=>{const ac=AREA_COLORS[a]||{c:'#666',bg:'#eee'};return`<span class="area-badge" style="background:${ac.bg};color:${ac.c}">${AREA_LABELS[a]||a}</span>`}).join('');
+  const skillsHTML=t.habs.map(h=>{const isMatch=matchSkills.includes(h);return`<span class="tc-skill-tag${isMatch?' match':''}">${h}</span>`}).join('');
+  const evCls={'Alta':'ev-alta','Muito Alta':'ev-muito-alta','Moderada':'ev-moderada'}[t.evidencia]||'ev-moderada';
+  const licCls=t.licenca==='Não'?'lic-livre':'lic-sim';
+  const scoreBar=t.score>0?`<div class="score-bar"><div class="score-fill" style="width:${Math.min(100,t.score*10)}%"></div></div>`:'';
+  const note=S.notes[t.id]||'';
+  return`<div class="test-card" id="tc-${t.id}">
+  <div class="tc-head">
+    <div class="tc-top">
+      <div><div class="tc-name">${t.nome}</div><div class="tc-sigla">${t.sigla||''}</div></div>
+      <div class="tc-actions">
+        <button class="icon-btn${isFav?' fav':''}" onclick="toggleFav('${t.id}',this)" title="${isFav?'Remover dos favoritos':'Favoritar'}">♥</button>
+        <button class="icon-btn${isCmp?' cmp':''}" onclick="toggleCompare('${t.id}',this)" title="Comparar">⚖</button>
+      </div>
+    </div>
+    <div class="tc-areas">${areaHTML}</div>
+    ${scoreBar}
+  </div>
+  <div class="tc-body">
+    <div class="tc-skills">${skillsHTML}</div>
+    <div class="tc-row"><span class="tc-row-lbl">Faixa</span><span>${t.idMin} a ${t.idMax} anos</span></div>
+    <div class="tc-row"><span class="tc-row-lbl">Aplicação</span><span>${t.aplic}</span></div>
+    <div class="tc-row"><span class="tc-row-lbl">Tempo</span><span>${t.tempo}</span></div>
+    <div class="tc-row"><span class="tc-row-lbl">Licença</span><span class="lic-badge ${licCls}">${t.licenca==='Não'?'Sem restrição':'Verificar'}</span>
+      <span class="ev-badge ${evCls}" style="margin-left:.4rem">Evidência ${t.evidencia}</span></div>
+  </div>
+  <div class="tc-footer">
+    <button class="tc-detail-btn" onclick="toggleDetail('${t.id}',this)">▸ Ver detalhes completos</button>
+    <span style="font-size:.75rem;color:var(--t3)">${t.ref||''}</span>
+  </div>
+  <div class="detail-panel" id="dp-${t.id}">
+    <div class="detail-section"><h4>Objetivo</h4><p>${t.objetivo}</p></div>
+    <div class="detail-section"><h4>Tipo de Correção</h4><p>${t.correcao}</p></div>
+    <div class="detail-section"><h4>Material</h4><p>${t.matLicenca}</p></div>
+    <div class="detail-section"><h4>Observações Clínicas</h4><p>${t.obs}</p></div>
+    <div class="detail-section"><h4>⚠️ O que este instrumento NÃO avalia</h4><p>${t.naoAvalia}</p></div>
+    <div class="detail-section"><h4>Hipóteses Investigadas</h4><ul>${(t.hipoteses||[]).map(h=>`<li>${h}</li>`).join('')}</ul></div>
+    <div class="detail-section"><h4>📝 Observações Pessoais</h4>
+      <textarea class="note-area" placeholder="Adicione suas anotações sobre este instrumento..." onchange="saveNote('${t.id}',this.value)">${note}</textarea>
+    </div>
+  </div>
+</div>`;
+}
+function toggleDetail(id,btn){
+  const dp=document.getElementById('dp-'+id);
+  dp.classList.toggle('open');
+  btn.textContent=dp.classList.contains('open')?'▾ Recolher detalhes':'▸ Ver detalhes completos';
+}
+function toggleFav(id,btn){
+  if(S.favorites.has(id)){S.favorites.delete(id);btn.classList.remove('fav')}
+  else{S.favorites.add(id);btn.classList.add('fav')}
+  saveFav();
+}
+function saveNote(id,val){S.notes[id]=val;saveNotes()}
+function scrollTop(){window.scrollTo({top:0,behavior:'smooth'})}
+
+// ══════════════════════════════════════════
+// COMPARE
+// ══════════════════════════════════════════
+function toggleCompare(id,btn){
+  if(S.compareList.includes(id)){
+    S.compareList=S.compareList.filter(i=>i!==id);btn.classList.remove('cmp');
+  } else {
+    if(S.compareList.length>=3){alert('Máximo 3 instrumentos para comparar.');return}
+    S.compareList.push(id);btn.classList.add('cmp');
+  }
+  updateCompareBar();
+}
+function updateCompareBar(){
+  const bar=document.getElementById('compare-bar');
+  const fab=document.getElementById('fab-cmp');
+  if(S.compareList.length>0){
+    bar.style.display='flex';
+    fab.style.display='flex';
+    document.getElementById('cmp-names').textContent=S.compareList.map(id=>{const t=allTests().find(x=>x.id===id);return t?t.sigla||t.nome.split('–')[0].trim():id}).join(', ');
+  } else {bar.style.display='none';fab.style.display='none'}
+}
+function clearCompare(){S.compareList=[];document.querySelectorAll('.icon-btn.cmp').forEach(b=>b.classList.remove('cmp'));updateCompareBar()}
+function openCompare(){
+  const tests=S.compareList.map(id=>allTests().find(t=>t.id===id)).filter(Boolean);
+  if(!tests.length)return;
+  const fields=[
+    ['Faixa Etária',t=>`${t.idMin} a ${t.idMax} anos`],
+    ['Áreas',t=>t.areas.map(a=>AREA_LABELS[a]||a).join(', ')],
+    ['Habilidades',t=>t.habs.join(', ')],
+    ['Aplicação',t=>t.aplic],['Tempo',t=>t.tempo],
+    ['Licença',t=>t.licenca],['Material',t=>t.matLicenca],
+    ['Evidência',t=>t.evidencia],['Correção',t=>t.correcao],
+    ['NÃO avalia',t=>t.naoAvalia],['Hipóteses',t=>(t.hipoteses||[]).join(', ')]
+  ];
+  const cols=tests.map(t=>`<div class="compare-col"><h3>${t.sigla||t.nome.split('–')[0].trim()}</h3>${fields.map(([lbl,fn])=>`<div class="compare-row"><div class="compare-row-lbl">${lbl}</div><div class="compare-row-val">${fn(t)}</div></div>`).join('')}</div>`).join('');
+  document.getElementById('compare-content').innerHTML=`<div class="compare-grid">${cols}</div>`;
+  document.getElementById('modal-compare').classList.add('open');
+}
+function closeCompare(){document.getElementById('modal-compare').classList.remove('open')}
+
+// ══════════════════════════════════════════
+// FAVORITES PAGE
+// ══════════════════════════════════════════
+function renderFavPage(){
+  const tests=allTests().filter(t=>S.favorites.has(t.id));
+  const c=document.getElementById('fav-container');
+  if(!tests.length){c.innerHTML='<div class="empty-state"><div class="es-icon">❤️</div><p>Nenhum instrumento favoritado ainda.<br>Clique em ♥ em qualquer teste para adicionar.</p></div>';return}
+  c.innerHTML='<div class="test-grid">'+tests.map(t=>testCardHTML(t)).join('')+'</div>';
+}
+
+// ══════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════
+function addTest(){
+  const nome=document.getElementById('a-nome').value.trim();
+  if(!nome){alert('Nome do instrumento é obrigatório.');return}
+  const t={
+    id:'custom-'+Date.now(),
+    nome,sigla:document.getElementById('a-sigla').value.trim(),
+    areas:document.getElementById('a-areas').value.split(',').map(s=>s.trim()).filter(Boolean),
+    habs:document.getElementById('a-hab').value.split(',').map(s=>s.trim()).filter(Boolean),
+    idMin:parseInt(document.getElementById('a-idmin').value)||0,
+    idMax:parseInt(document.getElementById('a-idmax').value)||18,
+    objetivo:document.getElementById('a-obj').value.trim(),
+    aplic:document.getElementById('a-aplic').value.trim()||'Individual',
+    tempo:document.getElementById('a-tempo').value.trim(),
+    licenca:'Não',matLicenca:document.getElementById('a-ref').value.trim(),
+    evidencia:document.getElementById('a-ev').value,
+    correcao:'Manual',
+    obs:document.getElementById('a-obsv').value.trim(),
+    hipoteses:document.getElementById('a-hip').value.split(',').map(s=>s.trim()).filter(Boolean),
+    naoAvalia:document.getElementById('a-nao').value.trim(),
+    ref:document.getElementById('a-ref').value.trim(),
+    tags:[]
+  };
+  S.extraTests.push(t);saveExtra();renderAdminList();clearAdminForm();
+  alert(`Instrumento "${nome}" adicionado com sucesso!`);
+}
+function clearAdminForm(){['a-nome','a-sigla','a-idmin','a-idmax','a-areas','a-tempo','a-aplic','a-hab','a-obj','a-obsv','a-nao','a-hip','a-ref'].forEach(id=>{document.getElementById(id).value=''})}
+function renderAdminList(){
+  const c=document.getElementById('admin-list');
+  if(!S.extraTests.length){c.innerHTML='<p style="color:var(--t3);font-size:.85rem;margin-top:1rem">Nenhum instrumento personalizado adicionado.</p>';return}
+  c.innerHTML='<h3 style="font-size:.9rem;color:var(--t5);margin-bottom:.5rem">Instrumentos Adicionados ('+S.extraTests.length+')</h3>'+S.extraTests.map(t=>`<div class="db-item"><div><div class="db-item-name">${t.nome}</div><div class="db-item-meta">${t.areas.join(', ')} · ${t.idMin}-${t.idMax} anos</div></div><button class="db-del" onclick="delExtra('${t.id}')">🗑 Excluir</button></div>`).join('');
+}
+function delExtra(id){
+  if(!confirm('Excluir este instrumento?'))return;
+  S.extraTests=S.extraTests.filter(t=>t.id!==id);saveExtra();renderAdminList();
+}
+
+// ══════════════════════════════════════════
+// EXPORT — resumo para impressão
+// ══════════════════════════════════════════
+function exportarResumo(){
+  const hoje=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const nome=document.getElementById('p-nome').value||'Não informado';
+  const idade=document.getElementById('p-idade').value||'';
+  const serie=document.getElementById('p-serie').value||'';
+  const queixa=document.getElementById('p-queixa').value||'';
+  const obsClinica=document.getElementById('p-obs').value||'';
+  const hip=document.getElementById('p-hipotese').value||'';
+  const prof=document.getElementById('p-prof').value||'';
+
+  // Garantir que os resultados estão calculados
+  if(!S.allResults||!S.allResults.length){
+    const tests=allTests();
+    const scored=tests.map(t=>({...t,score:scoreTest(t)})).filter(t=>t.score>=0).sort((a,b)=>b.score-a.score);
+    S.allResults=scored; S.results=scored;
+  }
+
+  // Habilidades selecionadas por área
+  let habsHtml='';
+  AREAS.forEach(a=>{
+    const sel=[...S.selectedSkills].filter(sk=>a.habs.includes(sk));
+    if(!sel.length)return;
+    habsHtml+=`<div class="ps-skills-area"><strong>${a.icon} ${a.label}:</strong> <em>${sel.join(', ')}</em></div>`;
+  });
+  if(!habsHtml)habsHtml='<em style="color:#6B5560">Nenhuma habilidade selecionada.</em>';
+
+  // Todos os resultados com score > 0, ordenados por relevância
+  const todos=S.allResults.filter(r=>r.score>0).sort((a,b)=>b.score-a.score);
+
+  // Bateria mínima (top 5)
+  const top=todos.slice(0,5);
+  const bateriaHtml=top.length
+    ?top.map(r=>`<span class="ps-bat-chip">${r.sigla||r.nome.split('–')[0].trim()}</span>`).join('')
+    :'<em style="color:#6B5560">Sem resultados — verifique perfil e habilidades selecionadas.</em>';
+
+  // Cards detalhados por instrumento
+  function areaLabels(areas){return areas.map(id=>{const a=AREAS.find(x=>x.id===id);return a?a.label:id}).join(' · ')}
+  const cardsHtml=todos.length?todos.map((t,i)=>`
+  <div class="ps-test-card" style="break-inside:avoid;border:1px solid #E4DDD6;border-radius:8px;padding:.75rem 1rem;margin-bottom:.6rem;${i<5?'border-left:3px solid #7B2D3E':''}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;margin-bottom:.3rem">
+      <div>
+        <strong style="font-size:.88rem;color:#3D2D32">${t.sigla&&t.sigla!==t.nome?`<span style="color:#7B2D3E">${t.sigla}</span> — `:''}${t.nome}</strong>
+        ${i<5?'<span style="background:#7B2D3E;color:#fff;font-size:.65rem;padding:.1rem .4rem;border-radius:4px;margin-left:.4rem;font-weight:700">BATERIA MÍNIMA</span>':''}
+      </div>
+      <span style="background:#F3EFF9;color:#5b3a8a;font-size:.7rem;padding:.15rem .45rem;border-radius:4px;font-weight:700;white-space:nowrap">Score ${t.score}</span>
+    </div>
+    <div style="font-size:.75rem;color:#6B5560;margin-bottom:.4rem">${areaLabels(t.areas)} · ${t.idMin}–${t.idMax} anos · ${t.tempo} · Licença: <strong>${t.licenca}</strong></div>
+    <div style="font-size:.78rem;color:#1A1216;margin-bottom:.3rem"><strong style="color:#7B2D3E">Objetivo:</strong> ${t.objetivo}</div>
+    <div style="font-size:.78rem;color:#1A1216;margin-bottom:.3rem"><strong style="color:#7B2D3E">Habilidades avaliadas:</strong> ${t.habs.join(', ')}</div>
+    <div style="font-size:.78rem;color:#1A1216;margin-bottom:.3rem"><strong style="color:#7B2D3E">Indicação clínica:</strong> ${t.obs}</div>
+    <div style="font-size:.72rem;color:#6B5560"><strong>Aplicação:</strong> ${t.aplic} · <strong>Correção:</strong> ${t.correcao}</div>
+    ${t.matLicenca?`<div style="font-size:.72rem;color:#6B5560"><strong>Material:</strong> ${t.matLicenca}</div>`:''}
+  </div>`).join('')
+  :'<div style="color:#6B5560;font-style:italic;padding:.5rem 0">Nenhum instrumento encontrado para este perfil. Volte e verifique as habilidades selecionadas e a idade informada.</div>';
+
+  document.getElementById('print-summary').innerHTML=`
+<div class="ps-page">
+  <div class="ps-header">
+    <div>
+      <h1>🧩 BaterIA Psicopedagógica</h1>
+      <small>Instrumentos sem restrição CFP · Uso exclusivo do psicopedagogo</small>
+    </div>
+    <small>Gerado em ${hoje}</small>
+  </div>
+
+  <div class="ps-section">
+    <h2>Perfil do paciente</h2>
+    <div class="ps-profile-grid">
+      <div><span>Nome</span>${nome}</div>
+      <div><span>Idade</span>${idade?idade+' anos':'—'}</div>
+      <div><span>Série/Ano</span>${serie||'—'}</div>
+      <div><span>Profissional</span>${prof||'—'}</div>
+      <div><span>Hipótese diagnóstica</span>${hip||'—'}</div>
+      <div style="grid-column:1/-1"><span>Queixa principal</span>${queixa||'—'}</div>
+      ${obsClinica?`<div style="grid-column:1/-1"><span>Observações clínicas</span>${obsClinica}</div>`:''}
+    </div>
+  </div>
+
+  <div class="ps-section">
+    <h2>Habilidades a investigar</h2>
+    ${habsHtml}
+  </div>
+
+  <div class="ps-section">
+    <h2>Bateria mínima sugerida</h2>
+    <div class="ps-bateria">${bateriaHtml}</div>
+    <small style="color:#6B5560;font-size:.72rem">Os 5 instrumentos com maior relevância para o perfil informado (marcados com borda vermelha abaixo).</small>
+  </div>
+
+  <div class="ps-section">
+    <h2>Instrumentos sugeridos — ${todos.length} instrumentos</h2>
+    ${cardsHtml}
+  </div>
+</div>`;
+
+  window.print();
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+buildAreas();
+</script>
+
+<!-- resumo gerado para impressão -->
+<div id="print-summary"></div>
+
+</body>
+</html>
