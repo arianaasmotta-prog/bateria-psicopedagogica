@@ -26,10 +26,6 @@ header{background:linear-gradient(135deg,var(--wine-d),var(--wine));position:sti
 .logo-icon{width:38px;height:38px;background:rgba(255,255,255,.12);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
 .logo-text h1{font-size:.98rem;color:#fff;font-weight:700;letter-spacing:.01em}
 .logo-text p{font-size:.72rem;color:rgba(255,255,255,.65);letter-spacing:.03em}
-.hdr-nav{display:flex;gap:.4rem}
-.nav-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);padding:.45rem .9rem;border-radius:6px;font-size:.8rem;cursor:pointer;transition:all .2s;font-family:inherit}
-.nav-btn:hover,.nav-btn.active{background:rgba(255,255,255,.2);color:#fff}
-.nav-btn.active{border-color:var(--gold-l);color:var(--gold-l)}
 
 /* ── STEP BAR ── */
 .step-bar{background:var(--white);border-bottom:1px solid var(--bdr);padding:.9rem 1.5rem}
@@ -179,17 +175,6 @@ header{background:linear-gradient(135deg,var(--wine-d),var(--wine));position:sti
 .compare-row-lbl{font-size:.72rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.2rem}
 .compare-row-val{font-size:.85rem;color:var(--t7)}
 
-/* ── ADMIN ── */
-.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-@media(max-width:640px){.admin-grid{grid-template-columns:1fr}}
-.admin-full{grid-column:1/-1}
-.test-db-list{margin-top:1.5rem;display:flex;flex-direction:column;gap:.6rem}
-.db-item{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--cream);border:1px solid var(--bdr);border-radius:var(--rs);font-size:.87rem}
-.db-item-name{font-weight:600;color:var(--t9)}
-.db-item-meta{font-size:.78rem;color:var(--t5)}
-.db-del{background:none;border:none;cursor:pointer;color:#e53e3e;font-size:.8rem;padding:.2rem .5rem;border-radius:4px;transition:background .15s}
-.db-del:hover{background:#fff5f5}
-
 /* ── EMPTY / PLACEHOLDERS ── */
 .empty-state{text-align:center;padding:4rem 2rem;color:var(--t3)}
 .empty-state .es-icon{font-size:3rem;margin-bottom:1rem}
@@ -237,7 +222,6 @@ header{background:linear-gradient(135deg,var(--wine-d),var(--wine));position:sti
 
 /* ── RESPONSIVE ── */
 @media(max-width:680px){
-  .hdr-nav .nav-btn span{display:none}
   .step-label{display:none}
   .results-top{flex-direction:column;align-items:flex-start}
 }
@@ -255,13 +239,6 @@ header{background:linear-gradient(135deg,var(--wine-d),var(--wine));position:sti
         <p>Instrumentos sem restrição · Uso psicopedagógico</p>
       </div>
     </div>
-    <nav class="hdr-nav">
-      <button class="nav-btn active" onclick="goPage('profile')" id="nb-profile"><span>Perfil</span></button>
-      <button class="nav-btn" onclick="goPage('skills')" id="nb-skills"><span>Habilidades</span></button>
-      <button class="nav-btn" onclick="goPage('results')" id="nb-results"><span>Testes</span></button>
-      <button class="nav-btn" onclick="goPage('fav')" id="nb-fav">❤ <span>Favoritos</span></button>
-      <button class="nav-btn" onclick="goPage('admin')" id="nb-admin">⚙ <span>Admin</span></button>
-    </nav>
   </div>
 </header>
 
@@ -417,40 +394,6 @@ header{background:linear-gradient(135deg,var(--wine-d),var(--wine));position:sti
   </div>
 </div>
 
-<!-- ── PAGE: ADMIN ── -->
-<div class="page" id="page-admin">
-  <div class="card" style="max-width:860px;margin:0 auto">
-    <div class="card-header">
-      <div class="card-header-icon">⚙️</div>
-      <div><h2>Banco de Dados</h2><p>Adicione novos instrumentos ao sistema</p></div>
-    </div>
-    <div class="card-body">
-      <div class="admin-grid">
-        <div class="field"><label>Nome Completo *</label><input type="text" id="a-nome" placeholder="Nome do instrumento"></div>
-        <div class="field"><label>Sigla</label><input type="text" id="a-sigla" placeholder="Ex: CONFIAS"></div>
-        <div class="field"><label>Idade Mínima</label><input type="number" id="a-idmin" placeholder="Ex: 4"></div>
-        <div class="field"><label>Idade Máxima</label><input type="number" id="a-idmax" placeholder="Ex: 12"></div>
-        <div class="field"><label>Áreas (vírgulas)</label><input type="text" id="a-areas" placeholder="leitura, escrita"></div>
-        <div class="field"><label>Tempo Médio</label><input type="text" id="a-tempo" placeholder="Ex: 20 a 30 min"></div>
-        <div class="field"><label>Tipo de Aplicação</label><input type="text" id="a-aplic" placeholder="Individual / Coletivo"></div>
-        <div class="field"><label>Evidência Científica</label>
-          <select id="a-ev"><option>Alta</option><option>Muito Alta</option><option>Moderada</option><option>Em validação</option></select>
-        </div>
-        <div class="field admin-full"><label>Habilidades Avaliadas (vírgulas)</label><input type="text" id="a-hab" placeholder="consciência fonológica, fluência leitora"></div>
-        <div class="field admin-full"><label>Objetivo</label><textarea id="a-obj" placeholder="Descreva o objetivo do instrumento..."></textarea></div>
-        <div class="field admin-full"><label>Observações Clínicas</label><textarea id="a-obsv" placeholder="Observações sobre aplicação, cuidados, indicações..."></textarea></div>
-        <div class="field admin-full"><label>O que NÃO avalia</label><textarea id="a-nao" placeholder="Limitações do instrumento..."></textarea></div>
-        <div class="field"><label>Hipóteses Investigadas</label><input type="text" id="a-hip" placeholder="Dislexia, TDAH..."></div>
-        <div class="field"><label>Fonte / Referência</label><input type="text" id="a-ref" placeholder="Autor, ano, editora"></div>
-      </div>
-      <div style="margin-top:1.2rem;display:flex;gap:.75rem">
-        <button class="btn btn-wine" onclick="addTest()">+ Adicionar Instrumento</button>
-        <button class="btn btn-ghost" onclick="clearAdminForm()">Limpar</button>
-      </div>
-      <div class="test-db-list" id="admin-list"></div>
-    </div>
-  </div>
-</div>
 
 </div><!-- /main -->
 
@@ -1203,8 +1146,6 @@ const AREA_LABELS={leitura:'Leitura',escrita:'Escrita',aritmetica:'Aritmética',
 function goPage(p){
   document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
   document.getElementById('page-'+p).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('nb-'+p).classList.add('active');
   const stepPages=['profile','skills','results'];
   document.getElementById('step-bar').style.display=stepPages.includes(p)?'block':'none';
   document.getElementById('fab-bar').style.display=(p==='results')?'flex':'none';
@@ -1215,7 +1156,6 @@ function goPage(p){
   S.page=p;
   window.scrollTo(0,0);
   if(p==='fav')renderFavPage();
-  if(p==='admin')renderAdminList();
 }
 
 // ══════════════════════════════════════════
@@ -1450,45 +1390,6 @@ function renderFavPage(){
   const c=document.getElementById('fav-container');
   if(!tests.length){c.innerHTML='<div class="empty-state"><div class="es-icon">❤️</div><p>Nenhum instrumento favoritado ainda.<br>Clique em ♥ em qualquer teste para adicionar.</p></div>';return}
   c.innerHTML='<div class="test-grid">'+tests.map(t=>testCardHTML(t)).join('')+'</div>';
-}
-
-// ══════════════════════════════════════════
-// ADMIN
-// ══════════════════════════════════════════
-function addTest(){
-  const nome=document.getElementById('a-nome').value.trim();
-  if(!nome){alert('Nome do instrumento é obrigatório.');return}
-  const t={
-    id:'custom-'+Date.now(),
-    nome,sigla:document.getElementById('a-sigla').value.trim(),
-    areas:document.getElementById('a-areas').value.split(',').map(s=>s.trim()).filter(Boolean),
-    habs:document.getElementById('a-hab').value.split(',').map(s=>s.trim()).filter(Boolean),
-    idMin:parseInt(document.getElementById('a-idmin').value)||0,
-    idMax:parseInt(document.getElementById('a-idmax').value)||18,
-    objetivo:document.getElementById('a-obj').value.trim(),
-    aplic:document.getElementById('a-aplic').value.trim()||'Individual',
-    tempo:document.getElementById('a-tempo').value.trim(),
-    licenca:'Não',matLicenca:document.getElementById('a-ref').value.trim(),
-    evidencia:document.getElementById('a-ev').value,
-    correcao:'Manual',
-    obs:document.getElementById('a-obsv').value.trim(),
-    hipoteses:document.getElementById('a-hip').value.split(',').map(s=>s.trim()).filter(Boolean),
-    naoAvalia:document.getElementById('a-nao').value.trim(),
-    ref:document.getElementById('a-ref').value.trim(),
-    tags:[]
-  };
-  S.extraTests.push(t);saveExtra();renderAdminList();clearAdminForm();
-  alert(`Instrumento "${nome}" adicionado com sucesso!`);
-}
-function clearAdminForm(){['a-nome','a-sigla','a-idmin','a-idmax','a-areas','a-tempo','a-aplic','a-hab','a-obj','a-obsv','a-nao','a-hip','a-ref'].forEach(id=>{document.getElementById(id).value=''})}
-function renderAdminList(){
-  const c=document.getElementById('admin-list');
-  if(!S.extraTests.length){c.innerHTML='<p style="color:var(--t3);font-size:.85rem;margin-top:1rem">Nenhum instrumento personalizado adicionado.</p>';return}
-  c.innerHTML='<h3 style="font-size:.9rem;color:var(--t5);margin-bottom:.5rem">Instrumentos Adicionados ('+S.extraTests.length+')</h3>'+S.extraTests.map(t=>`<div class="db-item"><div><div class="db-item-name">${t.nome}</div><div class="db-item-meta">${t.areas.join(', ')} · ${t.idMin}-${t.idMax} anos</div></div><button class="db-del" onclick="delExtra('${t.id}')">🗑 Excluir</button></div>`).join('');
-}
-function delExtra(id){
-  if(!confirm('Excluir este instrumento?'))return;
-  S.extraTests=S.extraTests.filter(t=>t.id!==id);saveExtra();renderAdminList();
 }
 
 // ══════════════════════════════════════════
